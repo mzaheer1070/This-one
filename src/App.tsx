@@ -12,113 +12,25 @@ import {
   XCircle,
 } from 'lucide-react';
 
-interface EvalRow {
-  id: string;
-  category: string;
-  language: string;
-  question: string;
-  reference_answer: string;
-  conflict: boolean;
-  unanswerable: boolean;
-  top1_doc: string;
-  top1_meta: string;
-  top1_score: number;
-  top1_cov: number;
-  top1_text: string;
-  supported_at_1: boolean | null;
-  supported_at_3: boolean | null;
-  citation_at_1: boolean | null;
-  abstained: boolean;
-  correct: boolean;
-  behaviour: string;
-  naive_failure_mode?: string;
-}
+import {
+  CAT_LABEL,
+  CAT_ORDER,
+  CONFLICTS_META,
+  CORPUS_DOC_NAMES,
+  createEngineState,
+  runEvaluationWithState,
+  runLiveQueryWithState,
+  type ConflictRecord,
+  type EngineState,
+  type EvalQuestion,
+  type EvalResult,
+  type EvalRow,
+  type LiveQueryResult,
+} from './lib/evalCore';
 
-interface EvalSummary {
-  n: number;
-  supported_at_1: number;
-  supported_at_3: number;
-  citation_at_1: number;
-  answerable_total: number;
-  answerable_non_ru: number;
-  answerable_non_ru_supported_at_1: number;
-  answerable_non_ru_supported_at_3: number;
-  roman_urdu_n: number;
-  roman_urdu_supported_at_1: number;
-  roman_urdu_supported_at_3: number;
-  unanswerable_n: number;
-  unanswerable_correct_refusals: number;
-  overall_correct: number;
-}
-
-interface CategoryStats {
-  n: number;
-  naive1: number;
-  naive3: number;
-  proto1: number;
-  proto3: number;
-}
-
-interface EvalResponse {
-  meta: {
-    corpus_docs: string[];
-    naive_chunks: number;
-    clean_chunks: number;
-    threshold_coverage: number;
-    recency_weight: number;
-    note: string;
-    answerable_coverage_minmax: [number, number];
-    unanswerable_coverage: number[];
-    integrity_verified: boolean;
-  };
-  naive_summary: EvalSummary;
-  proto_summary: EvalSummary;
-  categories: Record<string, CategoryStats>;
-  naive_rows: EvalRow[];
-  proto_rows: EvalRow[];
+interface EvalResponse extends EvalResult {
   cat_order: string[];
   cat_label: Record<string, string>;
-}
-
-interface QueryHit {
-  rank: number;
-  doc: string;
-  meta: string;
-  section?: string;
-  page?: number;
-  score: number;
-  raw_score: number;
-  weight_applied: number;
-  coverage: number;
-  text: string;
-}
-
-interface LiveQuerySystemResult {
-  query_tokens: string[];
-  top_k: QueryHit[];
-  abstained: boolean;
-  abstention_reason: string | null;
-  top1_coverage: number;
-  answer_type_ok: boolean;
-  threshold: number | null;
-  recency_weight: number | null;
-}
-
-interface ConflictRecord {
-  item: string;
-  category: 'fee' | 'documents' | 'eligibility';
-  admissions_fall_2027: string;
-  fee_structure_2025: string;
-  prospectus_2026: string;
-  keywords: string[];
-  note: string;
-}
-
-interface LiveQueryResult {
-  question: string;
-  naive: LiveQuerySystemResult;
-  proto: LiveQuerySystemResult;
-  potential_conflicts: ConflictRecord[];
 }
 
 interface ConflictsResponse {
@@ -156,6 +68,10 @@ export default function App() {
   const [threshold, setThreshold] = useState(0.35);
   const [recencyWeight, setRecencyWeight] = useState(1.2);
 
+  // Client-side engine state (works on both AI Studio and static GitHub Pages)
+  const [engineState, setEngineState] = useState<EngineState | null>(null);
+  const [initError, setInitError] = useState<string | null>(null);
+
   // Live query state
   const [queryInput, setQueryInput] = useState(SAMPLE_QUERIES[0]);
   const [queryResult, setQueryResult] = useState<LiveQueryResult | null>(null);
@@ -164,88 +80,114 @@ export default function App() {
 
   // Evaluation state
   const [evalData, setEvalData] = useState<EvalResponse | null>(null);
-  const [evalLoading, setEvalLoading] = useState(false);
+  const [evalLoading, setEvalLoading] = useState(true);
   const [catFilter, setCatFilter] = useState('all');
 
   // Conflicts & corpus state
-  const [conflictsData, setConflictsData] = useState<ConflictsResponse | null>(null);
+  const [conflictsData] = useState<ConflictsResponse>(CONFLICTS_META);
   const [docsList, setDocsList] = useState<CorpusDocMeta[]>([]);
   const [selectedDoc, setSelectedDoc] = useState<string | null>(null);
   const [selectedDocText, setSelectedDocText] = useState<string>('');
   const [docLoading, setDocLoading] = useState(false);
 
   const runQuery = useCallback(
-    async (text: string, th = threshold, rw = recencyWeight) => {
+    (text: string, th = threshold, rw = recencyWeight, stateOverride?: EngineState) => {
       const q = text.trim();
-      if (!q) return;
+      const activeState = stateOverride ?? engineState;
+      if (!q || !activeState) return;
       setQueryLoading(true);
       setQueryError(null);
       try {
-        const res = await fetch('/api/query', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ question: q, topk: 3, threshold: th, recencyWeight: rw }),
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data?.error || 'Query failed');
-        setQueryResult(data as LiveQueryResult);
+        setQueryResult(runLiveQueryWithState(activeState, q, 3, th, rw));
       } catch (err) {
         setQueryError(err instanceof Error ? err.message : 'Unable to execute retrieval query.');
       } finally {
         setQueryLoading(false);
       }
     },
-    [threshold, recencyWeight],
+    [engineState, threshold, recencyWeight],
   );
 
-  const fetchEval = useCallback(async (th = threshold, rw = recencyWeight) => {
-    setEvalLoading(true);
-    try {
-      const res = await fetch(`/api/eval?threshold=${th}&recencyWeight=${rw}`);
-      if (!res.ok) throw new Error('Evaluation failed');
-      const data = (await res.json()) as EvalResponse;
-      setEvalData(data);
-    } catch (err) {
-      console.error(err);
-    } finally {
-      setEvalLoading(false);
-    }
-  }, [threshold, recencyWeight]);
-
-  useEffect(() => {
-    void runQuery(SAMPLE_QUERIES[0], 0.35, 1.2);
-    void fetchEval(0.35, 1.2);
-    void (async () => {
+  const fetchEval = useCallback(
+    (th = threshold, rw = recencyWeight, stateOverride?: EngineState) => {
+      const activeState = stateOverride ?? engineState;
+      if (!activeState) return;
+      setEvalLoading(true);
       try {
-        const [cRes, dRes] = await Promise.all([fetch('/api/conflicts'), fetch('/api/docs')]);
-        if (cRes.ok) setConflictsData((await cRes.json()) as ConflictsResponse);
-        if (dRes.ok) {
-          const dd = (await dRes.json()) as { docs: CorpusDocMeta[] };
-          setDocsList(dd.docs);
-        }
+        const result = runEvaluationWithState(activeState, th, rw);
+        setEvalData({
+          ...result,
+          cat_order: CAT_ORDER,
+          cat_label: CAT_LABEL,
+        });
       } catch (err) {
         console.error(err);
+      } finally {
+        setEvalLoading(false);
+      }
+    },
+    [engineState, threshold, recencyWeight],
+  );
+
+  useEffect(() => {
+    let cancelled = false;
+    void (async () => {
+      try {
+        const [qRes, ...docTexts] = await Promise.all([
+          fetch('./data/eval/questions.json'),
+          ...CORPUS_DOC_NAMES.map(async (name) => {
+            const res = await fetch(`./data/extracted/${name}.txt`);
+            if (!res.ok) throw new Error(`Failed to load corpus document: ${name}.txt`);
+            return [name, await res.text()] as const;
+          }),
+        ]);
+        if (!qRes.ok) throw new Error('Failed to load evaluation questions.');
+        const questions = (await qRes.json()) as EvalQuestion[];
+        const docs: Record<string, string> = {};
+        for (const [name, text] of docTexts) {
+          docs[name] = text;
+        }
+        if (cancelled) return;
+
+        const state = createEngineState(docs, questions);
+        setEngineState(state);
+        setDocsList(
+          Object.entries(docs)
+            .sort(([a], [b]) => a.localeCompare(b))
+            .map(([name, text]) => ({
+              name,
+              bytes: new TextEncoder().encode(text).length,
+              lines: text.split(/\r?\n/).length,
+              preview: text.slice(0, 220).replace(/\s+/g, ' ').trim(),
+            })),
+        );
+        setQueryResult(runLiveQueryWithState(state, SAMPLE_QUERIES[0], 3, 0.35, 1.2));
+        setEvalData({
+          ...runEvaluationWithState(state, 0.35, 1.2),
+          cat_order: CAT_ORDER,
+          cat_label: CAT_LABEL,
+        });
+        setEvalLoading(false);
+      } catch (err) {
+        if (cancelled) return;
+        setInitError(err instanceof Error ? err.message : 'Failed to initialize retrieval index.');
+        setEvalLoading(false);
       }
     })();
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
-  const loadDoc = async (name: string) => {
+  const loadDoc = (name: string) => {
     setSelectedDoc(name);
-    setDocLoading(true);
-    try {
-      const res = await fetch(`/api/docs/${encodeURIComponent(name)}`);
-      if (res.ok) {
-        const data = (await res.json()) as { name: string; text: string };
-        setSelectedDocText(data.text);
-      }
-    } finally {
-      setDocLoading(false);
-    }
+    setDocLoading(false);
+    setSelectedDocText(engineState?.docs[name] ?? '');
   };
 
   const applyParams = () => {
-    void fetchEval(threshold, recencyWeight);
-    if (queryInput.trim()) void runQuery(queryInput, threshold, recencyWeight);
+    fetchEval(threshold, recencyWeight);
+    if (queryInput.trim()) runQuery(queryInput, threshold, recencyWeight);
   };
 
   const renderRowStatus = (nr: EvalRow, pr: EvalRow) => {
@@ -397,6 +339,11 @@ export default function App() {
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+        {initError && (
+          <div className="bg-rose-50 border border-rose-200 rounded-lg p-4 text-sm text-rose-800">
+            <strong>Failed to load evaluation corpus:</strong> {initError}
+          </div>
+        )}
         {tab === 'inspector' && (
           <>
             <section className="bg-white rounded-lg border border-slate-200 p-5 shadow-xs">
@@ -406,7 +353,7 @@ export default function App() {
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
-                  void runQuery(queryInput);
+                  runQuery(queryInput);
                 }}
                 className="flex flex-col sm:flex-row gap-2.5"
               >
@@ -419,11 +366,11 @@ export default function App() {
                 />
                 <button
                   type="submit"
-                  disabled={queryLoading}
+                  disabled={queryLoading || !engineState}
                   className="inline-flex items-center justify-center gap-2 bg-[#1F4E79] hover:bg-[#163a5a] text-white px-5 py-2.5 rounded-md text-sm font-medium disabled:opacity-60 cursor-pointer"
                 >
                   <Search className="w-4 h-4" />
-                  {queryLoading ? 'Running...' : 'Retrieve Evidence'}
+                  {!engineState ? 'Loading index...' : queryLoading ? 'Running...' : 'Retrieve Evidence'}
                 </button>
               </form>
 
@@ -434,7 +381,7 @@ export default function App() {
                     type="button"
                     onClick={() => {
                       setQueryInput(sq);
-                      void runQuery(sq);
+                      runQuery(sq);
                     }}
                     className="text-xs px-2.5 py-1 rounded border border-slate-200 bg-slate-50 hover:bg-blue-50 hover:border-blue-200 text-slate-700 text-left cursor-pointer"
                   >
@@ -780,7 +727,7 @@ export default function App() {
                         Generated Figure: Overall Comparison
                       </h3>
                       <img
-                        src="/assets/fig_overall.png"
+                        src="./assets/fig_overall.png"
                         alt="Overall preliminary retrieval evaluation comparison"
                         className="w-full h-auto rounded border border-slate-100"
                       />
@@ -790,7 +737,7 @@ export default function App() {
                         Generated Figure: Accuracy by Category
                       </h3>
                       <img
-                        src="/assets/fig_category_accuracy.png"
+                        src="./assets/fig_category_accuracy.png"
                         alt="Category accuracy preliminary retrieval evaluation"
                         className="w-full h-auto rounded border border-slate-100"
                       />
@@ -800,7 +747,7 @@ export default function App() {
                   <section className="bg-white rounded-lg border border-slate-200 p-4 shadow-xs">
                     <h3 className="text-sm font-semibold text-slate-800 mb-2">System Workflow Diagram</h3>
                     <img
-                      src="/assets/admissions_qa_system_workflow.png"
+                      src="./assets/admissions_qa_system_workflow.png"
                       alt="Admissions QA System Workflow"
                       className="max-w-full h-auto mx-auto rounded border border-slate-100"
                     />
