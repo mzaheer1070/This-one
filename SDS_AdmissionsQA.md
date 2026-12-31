@@ -4,7 +4,7 @@
 **Institution:** NUTECH University, Islamabad — Department of Computer Science (BSCS, 7th Semester, Section CS-23A)  
 **Version:** 1.0 (Title & SRS/SDS Design Defence Draft — 31 Dec 2026)  
 **Supervisor:** Ma'am Amna Ikram  
-**Team Members:** Muhamad Zaheer (`F23605043`), Muhammad Mozzan (`F23605016`), Abdullah Iftikhar (`F23605042`)
+**Team Members:** Muhammad Zaheer (`F23605043`), Muhammad Moazzan (`F23605016`), Abdullah Iftikhar (`F23605042`)
 
 ---
 

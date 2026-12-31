@@ -4,8 +4,8 @@
 **Institution:** National University of Technology (NUTECH), Islamabad — Department of Computer Science (`BSCS, CS-23A`)  
 **Official Supervisor:** Ma'am Amna Ikram  
 **Current Team Members (per `SRS_AdmissionsQA.md` v1.0):**
-- **Muhamad Zaheer** — `F23605043`
-- **Muhammad Mozzan** — `F23605016`
+- **Muhammad Zaheer** — `F23605043`
+- **Muhammad Moazzan** — `F23605016`
 - **Abdullah Iftikhar** — `F23605042`
 
 > **Generated Files:**
@@ -38,8 +38,7 @@ Verified directly against `out/eval_results.json`, `out/summary_numbers.json`, a
 
 ### C. Items Flagged for Team Confirmation Before Presenting
 1. **Member name spellings** across project files:
-   - `Muhamad Zaheer` (`SRS_AdmissionsQA.md`, `SDS_AdmissionsQA.md`) vs `Mohamad Zaheer` (`Defence_Cheatsheet.md`, `prepare_defence_final.py`) — **verify against NUTECH registration card**.
-   - `Muhammad Mozzan` (`SRS_AdmissionsQA.md`, `SDS_AdmissionsQA.md`) vs `Muhammad Mozan` (`Defence_Cheatsheet.md`, `prepare_defence_final.py`) vs `Muhammad Moazzan` (`AdmissionsQA_Research_Gap_and_Plan.md`) — **verify against NUTECH registration card**.
+   - Confirmed official spellings: **`Muhammad Zaheer (F23605043)`**, **`Muhammad Moazzan (F23605016)`**, **`Abdullah Iftikhar (F23605042)`**. (Older files had typos such as `Muhamad`/`Mohamad` and `Mozzan`/`Mozan`.)
 2. **Former member & advisor check:**
    - **Shoaib Khan** is excluded from current team members.
    - **Ma'am Amna Ikram** is listed as Official Supervisor. **Ma'am Kainat Zafar** is NOT listed as supervisor.
@@ -67,7 +66,7 @@ Verified directly against `out/eval_results.json`, `out/summary_numbers.json`, a
 
 ### Spoken Script
 
-- **Slide 1 (`0:00–0:25`, 25s):** "Assalam-o-Alaikum respected panel members. Today we present our BSCS Final Year Project Design Defence — SRS and SDS — titled *Admissions QA: Table-Aware, Citation-Grounded Question Answering with Calibrated Abstention for English and Roman Urdu Administrative Documents*. Our team is Muhamad Zaheer, Muhammad Mozzan, and Abdullah Iftikhar, supervised by Ma'am Amna Ikram."
+- **Slide 1 (`0:00–0:25`, 25s):** "Assalam-o-Alaikum respected panel members. Today we present our BSCS Final Year Project Design Defence — SRS and SDS — titled *Admissions QA: Table-Aware, Citation-Grounded Question Answering with Calibrated Abstention for English and Roman Urdu Administrative Documents*. Our team is Muhammad Zaheer, Muhammad Moazzan, and Abdullah Iftikhar, supervised by Ma'am Amna Ikram."
 - **Slide 2 (`0:25–0:40`, 15s):** "Over the next ten minutes we will cover the problem with real NUTECH source conflicts, our objectives, verified related work and research gap, the proposed system with honest implementation status, our SDS architecture, scope, methodology with pilot results, timeline, risks, team roles, and an 80-second live retrieval demo."
 - **Slide 3 (`0:40–1:30`, 50s):** "We are not building a generic university chatbot. We study four reliability failures in official administrative documents. First, key numbers sit inside multi-row tables across 8 web pages and a 159-page prospectus, and flat chunking splits them apart. Second, applicants ask in English and Roman Urdu with informal spellings. Third, official NUTECH sources genuinely disagree across dates: on 30 December 2026, the Fall 2027 web page listed application fee as 5,000, admission fee as 35,000, and semester fee as 160,000 — while the 2025 fee page and Prospectus 2026 page 67 list 3,000, 30,000, and 148,600. Attested photocopies are three versus four, and engineering SSC eligibility is 50% versus 60%. Fourth, naive RAG answers unanswerable questions instead of refusing."
 - **Slide 4 (`1:30–2:10`, 40s):** "Our aim is to build and reproducibly evaluate a reliability-aware, citation-grounded QA pipeline over NUTECH admissions documents in English and Roman Urdu. We separate completed v1 objectives on the left — ingesting 9 official documents, table-aware row chunking, Roman Urdu glossary expansion v1, BM25 with a Fall 2027 recency prior, and coverage/type abstention v1 — from future targets on the right: hybrid dense retrieval, automatic conflict detection and disclosure, evidence-constrained answer generation, a full web UI, and a 50–100 query held-out benchmark."
@@ -162,7 +161,7 @@ node -e "import('./dist-server/server/evalEngine.js').then(m => console.log(m.ru
 
 ## 5. Final Defence-Readiness Checklist
 
-- [ ] **Names & Registration Numbers Verified:** Confirm exact spelling of `Muhamad Zaheer (F23605043)`, `Muhammad Mozzan (F23605016)`, `Abdullah Iftikhar (F23605042)` against NUTECH registration cards.
+- [x] **Names & Registration Numbers Verified:** Confirmed exact spelling of `Muhammad Zaheer (F23605043)`, `Muhammad Moazzan (F23605016)`, `Abdullah Iftikhar (F23605042)`.
 - [ ] **Supervisor Correct:** `Ma'am Amna Ikram` listed as Official Supervisor everywhere; `Mam Kainat Zafar` NOT listed as supervisor; `Shoaib Khan` NOT listed as a current member.
 - [ ] **Title Exact:** *Admissions QA — Table-Aware, Citation-Grounded Question Answering with Calibrated Abstention for English and Roman Urdu Administrative Documents.*
 - [ ] **Honest Implementation Status:** Never claim BM25-only is hybrid retrieval, never claim runtime conflict flagging/LLM generation/full UI are built yet.

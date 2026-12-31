@@ -38,7 +38,7 @@ const FOOTER_TEXT = 'NUTECH • Department of Computer Science • BSCS CS-23A �
 
 const SPEAKER_NOTES: string[] = [
   // Slide 1 (0:00 - 0:25 = 25s)
-  `[0:00–0:25 | 25s] Assalam-o-Alaikum respected panel members. Today we present our BSCS Final Year Project Design Defence (SRS and SDS): Admissions QA — Table-Aware, Citation-Grounded Question Answering with Calibrated Abstention for English and Roman Urdu Administrative Documents. Our team is Muhamad Zaheer (F23605043), Muhammad Mozzan (F23605016), and Abdullah Iftikhar (F23605042), supervised by Ma'am Amna Ikram. (Note: confirm exact spelling of Muhamad/Muhammad Mozzan against university registration records before presenting.)`,
+  `[0:00–0:25 | 25s] Assalam-o-Alaikum respected panel members. Today we present our BSCS Final Year Project Design Defence (SRS and SDS): Admissions QA — Table-Aware, Citation-Grounded Question Answering with Calibrated Abstention for English and Roman Urdu Administrative Documents. Our team is Muhammad Zaheer (F23605043), Muhammad Moazzan (F23605016), and Abdullah Iftikhar (F23605042), supervised by Ma'am Amna Ikram.`,
 
   // Slide 2 (0:25 - 0:40 = 15s)
   `[0:25–0:40 | 15s] Here is our roadmap: we cover the problem and real NUTECH conflicts, our aim and measurable objectives, existing solutions and our qualified research gap, the proposed system and honest implementation status, our SRS/SDS architecture, scope, methodology with preliminary pilot results, timeline, risks, team roles, and a short live retrieval demonstration.`,
@@ -68,7 +68,7 @@ const SPEAKER_NOTES: string[] = [
   `[7:15–7:35 | 20s] Our proposed remaining roadmap separates completed December 2026 foundation work—corpus, manual conflict audit, 20-question pilot, BM25 prototype, and SRS/SDS draft—from proposed next phases: finalizing design and dual-annotated 50–100 query benchmark, adding multilingual dense + RRF retrieval, implementing automatic conflict detection and dual-source disclosure, building the evidence-constrained answer generator and full UI, running held-out ablation tests, and finishing the final thesis and live demo. Dates are proposed pending supervisor approval.`,
 
   // Slide 11 (7:35 - 8:05 = 30s)
-  `[7:35–8:05 | 30s] Resources are lightweight and open-source: Python, local CPU, public NUTECH HTML/PDF documents, Git/GitHub, and our Node/Vite evaluation workbench. Key risks from our risk register—conflicting sources, PDF table errors, Roman Urdu variants, small test set/leakage, hallucination, and scope creep—are paired with concrete mitigations. Responsibilities follow our SRS: Muhamad Zaheer leads data ingestion, versioning, and table-aware chunking; Muhammad Mozzan leads retrieval, Roman Urdu expansion, and evaluation; Abdullah Iftikhar leads abstention, answer layer, UI, and demo. Deliverables are SRS, SDS, working prototype, benchmark dataset, evaluation reports, and final FYP report.`,
+  `[7:35–8:05 | 30s] Resources are lightweight and open-source: Python, local CPU, public NUTECH HTML/PDF documents, Git/GitHub, and our Node/Vite evaluation workbench. Key risks from our risk register—conflicting sources, PDF table errors, Roman Urdu variants, small test set/leakage, hallucination, and scope creep—are paired with concrete mitigations. Responsibilities follow our SRS: Muhammad Zaheer leads data ingestion, versioning, and table-aware chunking; Muhammad Moazzan leads retrieval, Roman Urdu expansion, and evaluation; Abdullah Iftikhar leads abstention, answer layer, UI, and demo. Deliverables are SRS, SDS, working prototype, benchmark dataset, evaluation reports, and final FYP report.`,
 
   // Slide 12 (8:05 - 9:45 = 100s total including 80s live demo + 20s close/transition)
   `[8:05–9:25 | 80s LIVE DEMO] Before closing, let us run a quick 80-second live demonstration of our implemented retrieval workbench: (1) English fee query: "What is the application processing fee for undergraduate admission under the Fall 2027 schedule?" — showing the clean row chunk with PKR 5,000 versus naive boilerplate chunk; (2) Roman Urdu query: "Admission fee kitni hai?" — showing glossary expansion retrieving PKR 35,000 instead of the refund page; (3) Source metadata & manual conflict audit table; (4) Unanswerable query: "What is the monthly hostel fee at NUTECH?" — showing the coverage + answer-type gate refusing safely rather than guessing. [9:25–10:00 | 35s] Thank you for your time. Our project title is Admissions QA, and we now welcome your questions and feedback.`,
@@ -245,7 +245,7 @@ function addBullets(
 async function buildPptx(outPath: string) {
   const pptx = new PptxGenJS();
   pptx.layout = 'LAYOUT_WIDE';
-  pptx.author = 'Muhamad Zaheer, Muhammad Mozzan, Abdullah Iftikhar';
+  pptx.author = 'Muhammad Zaheer, Muhammad Moazzan, Abdullah Iftikhar';
   pptx.company = 'National University of Technology (NUTECH), Islamabad';
   pptx.title = PROJECT_TITLE;
   pptx.subject = 'BSCS FYP Design Presentation — SRS & SDS Defence';
@@ -338,8 +338,8 @@ async function buildPptx(outPath: string) {
       x: 10.1, y: 1.05, w: 2.9, h: 0.25, fontFace: FONT, fontSize: 9.5, bold: true, color: '7DD3FC', charSpacing: 1.0,
     });
     const members = [
-      ['Muhamad Zaheer', 'F23605043'],
-      ['Muhammad Mozzan', 'F23605016'],
+      ['Muhammad Zaheer', 'F23605043'],
+      ['Muhammad Moazzan', 'F23605016'],
       ['Abdullah Iftikhar', 'F23605042'],
     ];
     members.forEach(([name, reg], i) => {
@@ -1092,8 +1092,8 @@ async function buildPptx(outPath: string) {
       x: 0.78, y: 4.24, w: 7.2, h: 0.26, fontFace: FONT, fontSize: 11.5, bold: true, color: C.navy,
     });
     const teamCards = [
-      ['Muhamad Zaheer', 'F23605043', 'Data ingestion, official documents, corpus versioning & table-aware chunking.'],
-      ['Muhammad Mozzan', 'F23605016', 'Retrieval ranking, Roman Urdu expansion & reproducible evaluation.'],
+      ['Muhammad Zaheer', 'F23605043', 'Data ingestion, official documents, corpus versioning & table-aware chunking.'],
+      ['Muhammad Moazzan', 'F23605016', 'Retrieval ranking, Roman Urdu expansion & reproducible evaluation.'],
       ['Abdullah Iftikhar', 'F23605042', 'Abstention gate, grounded answer layer, web UI & demo.'],
     ];
     teamCards.forEach(([name, reg, role], i) => {
@@ -1154,7 +1154,7 @@ async function buildPptx(outPath: string) {
     );
 
     s.addText(
-      "Muhamad Zaheer (F23605043)   •   Muhammad Mozzan (F23605016)   •   Abdullah Iftikhar (F23605042)\nOfficial Supervisor: Ma'am Amna Ikram   •   NUTECH — Dept. of Computer Science (BSCS CS-23A)",
+      "Muhammad Zaheer (F23605043)   •   Muhammad Moazzan (F23605016)   •   Abdullah Iftikhar (F23605042)\nOfficial Supervisor: Ma'am Amna Ikram   •   NUTECH — Dept. of Computer Science (BSCS CS-23A)",
       { x: 0.9, y: 5.78, w: 11.5, h: 0.75, fontFace: FONT, fontSize: 11, color: 'CBD5E1', lineSpacingMultiple: 1.45 },
     );
     s.addText('12 / 12', {
@@ -1177,7 +1177,7 @@ function buildPdf(outPath: string) {
       margin: 0,
       info: {
         Title: PROJECT_TITLE,
-        Author: 'Muhamad Zaheer, Muhammad Mozzan, Abdullah Iftikhar',
+        Author: 'Muhammad Zaheer, Muhammad Moazzan, Abdullah Iftikhar',
         Subject: 'NUTECH BSCS FYP Design Presentation — SRS & SDS Defence',
       },
     });
@@ -1248,8 +1248,8 @@ function buildPdf(outPath: string) {
 
     doc.fillColor('#7DD3FC').font('Helvetica-Bold').fontSize(8.5).text('TEAM MEMBERS', PT(10.1), PT(1.05));
     [
-      ['Muhamad Zaheer', 'F23605043'],
-      ['Muhammad Mozzan', 'F23605016'],
+      ['Muhammad Zaheer', 'F23605043'],
+      ['Muhammad Moazzan', 'F23605016'],
       ['Abdullah Iftikhar', 'F23605042'],
     ].forEach(([name, reg], i) => {
       const y = 1.48 + i * 0.92;
@@ -1634,8 +1634,8 @@ function buildPdf(outPath: string) {
     pdfBox(0.55, 4.08, 7.65, 2.66);
     doc.fillColor(hex(C.navy)).font('Helvetica-Bold').fontSize(10.2).text('Team Responsibilities  (Proposed per SRS v1.0)', PT(0.78), PT(4.24));
     [
-      ['Muhamad Zaheer', 'F23605043', 'Data ingestion, official documents, corpus versioning & table-aware chunking.'],
-      ['Muhammad Mozzan', 'F23605016', 'Retrieval ranking, Roman Urdu expansion & reproducible evaluation.'],
+      ['Muhammad Zaheer', 'F23605043', 'Data ingestion, official documents, corpus versioning & table-aware chunking.'],
+      ['Muhammad Moazzan', 'F23605016', 'Retrieval ranking, Roman Urdu expansion & reproducible evaluation.'],
       ['Abdullah Iftikhar', 'F23605042', 'Abstention gate, grounded answer layer, web UI & demo.'],
     ].forEach(([n, reg, role], i) => {
       const tx = 0.78 + i * 2.45;
@@ -1666,7 +1666,7 @@ function buildPdf(outPath: string) {
     );
     doc.moveTo(PT(0.9), PT(5.55)).lineTo(PT(12.4), PT(5.55)).strokeColor('#334155').lineWidth(1).stroke();
     doc.fillColor('#CBD5E1').font('Helvetica').fontSize(9.8).text(
-      "Muhamad Zaheer (F23605043)   •   Muhammad Mozzan (F23605016)   •   Abdullah Iftikhar (F23605042)\nOfficial Supervisor: Ma'am Amna Ikram   •   NUTECH — Dept. of Computer Science (BSCS CS-23A)",
+      "Muhammad Zaheer (F23605043)   •   Muhammad Moazzan (F23605016)   •   Abdullah Iftikhar (F23605042)\nOfficial Supervisor: Ma'am Amna Ikram   •   NUTECH — Dept. of Computer Science (BSCS CS-23A)",
       PT(0.9), PT(5.82), { lineGap: 5 },
     );
     doc.fillColor('#94A3B8').font('Helvetica').fontSize(8.2).text('12 / 12', PT(11.5), PT(6.74), { width: PT(1.0), align: 'right' });

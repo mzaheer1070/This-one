@@ -5,8 +5,8 @@
 **Version:** 1.0 (Title & SRS/SDS Design Defence Draft — 31 Dec 2026)  
 **Supervisor:** Ma'am Amna Ikram  
 **Team Members:**
-* **Muhamad Zaheer** (`F23605043`) — Data Ingestion, Corpus Versioning & Table-Aware Chunking
-* **Muhammad Mozzan** (`F23605016`) — Hybrid Retrieval, Roman Urdu Expansion & Evaluation
+* **Muhammad Zaheer** (`F23605043`) — Data Ingestion, Corpus Versioning & Table-Aware Chunking
+* **Muhammad Moazzan** (`F23605016`) — Hybrid Retrieval, Roman Urdu Expansion & Evaluation
 * **Abdullah Iftikhar** (`F23605042`) — Abstention Gate, Answer Layer, UI & Demo
 
 ---
