@@ -1,8 +1,9 @@
 # Admissions QA — Research Gap, Related Work & Plan
 
-Date: 31 Dec 2026 · Prepared from the workspace folder `AdmissionsQA/` and literature search.
+**Project title:** *Reliability-Aware Multilingual University Admissions Question Answering System*  
+Date: 1 Jan 2027 (v1.1 post-audit update) · Prepared from the workspace folder `AdmissionsQA/` and literature search.
 
-> **Update (31 Dec 2026):** Publisher-checked metadata and the expanded related-work table are in `Related_Work_Verified.md`. The finalized University Information Assistant deck now uses that verified set on slide 5 and on backup slides 13–14, including the closest new work: URAG (2025), Can Tho parent–child chunking (2026), CUIConnect (2026), and temporal/abstention work. The gap claim remains qualified as "to our knowledge / our review found no public benchmark". Can Tho 2026 is the closest table-chunking work and must be cited explicitly.
+> **Update (1 Jan 2027):** Publisher-checked metadata and the expanded related-work table are in `Related_Work_Verified.md`. The current Design Defence deck (`defence_output/AdmissionsQA_FYP_Design_Defence.pptx` / `.pdf`) uses that verified set, including URAG (2025), Can Tho parent–child chunking (2026), CUIConnect (2026), and temporal/abstention work. The gap claim remains qualified as "to our knowledge / our review found no public benchmark". Can Tho 2026 is the closest table-chunking work and must be cited explicitly. The current implementation is retrieval-only: BM25 with a Roman Urdu glossary, recency prior and rule-based evidence gate; generation, inline citations, automatic conflict disclosure, dense/hybrid retrieval and calibration are planned.
 
 ---
 
@@ -11,7 +12,7 @@ Date: 31 Dec 2026 · Prepared from the workspace folder `AdmissionsQA/` and lite
 **Good FYP, weak novelty as a "chatbot".**
 
 - Real local problem: NUTECH admissions queries are repetitive, scattered across PDFs/pages, asked in English and Roman Urdu, and official pages conflict (2025 vs Fall 2027 fee values).
-- You already have 9 official documents, a working retrieval prototype, a 20-question pilot and discovered real fee conflicts. That is a strong starting point.
+- You already have 9 official documents, a retrieval-only prototype, a 20-question pilot and manually discovered real fee conflicts. That is a strong starting point.
 - But **admissions RAG is already published and commercialized** (see section 3). If the project is pitched as "we built a chatbot for admissions", the panel can fairly say it already exists.
 
 **Therefore the FYP's contribution must be narrow, measured and reproducible**: a domain benchmark + ablation study of four specific failure modes on NUTECH admissions documents. That is a legitimate bachelor's-level applied-research contribution.
@@ -69,14 +70,16 @@ Use "our review found no public benchmark" — never "nobody has ever done this"
 
 ## 7. What to do next (ordered plan)
 
-### Phase 0 — this week
-1. Reconcile `out/summary_numbers.json` vs `out/eval_results.json` (they report different supported-at-1 counts: 16 vs 14 for the prototype). Pick one metric definition, fix the script, rerun once.
-2. Read the systematic review (Zenodo), Marcel, Simiuc & Alexandrescu, and the Roman Urdu IR paper. Build a related-work table with a "difference from ours" column.
-3. Lock the research questions and the gap statement above. Write them into the proposal.
-4. Confirm with the supervisor: title, scope, official-document permission, and an admissions-office contact for the handoff feature.
+### Phase 0 — completed preliminary foundation (30 Dec 2026–1 Jan 2027)
+1. ✅ Corpus collected: 9 documents (8 official pages + 159-page Prospectus 2026), snapshot 30 Dec 2026.
+2. ✅ Manual conflict audit completed (fees, photocopies, engineering eligibility).
+3. ✅ Retrieval prototype v1 built: BM25 + small Roman Urdu glossary + 1.20× Fall 2027 recency prior + coverage-threshold/answer-type evidence gate.
+4. ✅ Evaluation harness and workbench built; pilot results reconciled: prototype Support@1 = **16/18 = 14/16 non-Roman-Urdu English + 2/2 Roman Urdu**; Support@3 = 18/18; refusals 2/2; combined 18/20 vs naive 5/20.
+5. ✅ Exact chunk composition documented: **201 = 161 heading/section/page chunks + 40 hand-curated row-level records**.
+6. ✅ Related-work table with publisher metadata built (`Related_Work_Verified.md`); SRS v1.1, SDS v1.1 and design-defence deck aligned.
 
 ### Phase 1 — weeks 2–4 (benchmark v1)
-5. Interview 10–15 applicants/students (consent, anonymized) and expand the question set to 50–100 verified queries. Targets: ≥25% Roman Urdu, ≥10% unanswerable/ambiguous, several conflict questions, multi-row fee sums, dates, eligibility, merit, scholarships, documents, refunds.
+5. Interview 10–15 applicants/students (consent, anonymized) and expand the question set to 50–100 verified queries. Start with a 40–50 question v1; targets: ≥25% Roman Urdu, ≥10% unanswerable/ambiguous, several conflict questions, multi-row fee sums, dates, eligibility, merit, scholarships, documents, refunds.
 6. Two annotators write gold answers; split dev/test; **never tune on the test split** (your current pilot violates this).
 7. Implement the end-to-end generator: strict evidence-only prompt returning JSON `{answer, citations[{doc, section/page, effective_date}], conflict_flag, conflict_explanation, confidence, abstain, handoff_office}`.
 8. Evaluate real answers, not just retrieved chunks: exact numeric/table accuracy, citation faithfulness, conflict detection + correct-version choice, abstention precision/recall, English vs Roman Urdu breakdown, latency/cost.
@@ -90,7 +93,7 @@ Use "our review found no public benchmark" — never "nobody has ever done this"
 12. Optional extension only if time: official office/room directory and 8-semester roadmap (static data). No login, no Odoo, no live merit status.
 13. Thesis, reproducibility package (code, snapshots, prompts, seeds, logs), live demo.
 
-**Team roles (as agreed):** Muhammad Zaheer — data & documents; Muhammad Moazzan — retrieval & evaluation; Abdullah Iftikhar — generation, UI & demo.
+**Team roles (per SRS v1.1):** Muhammad Zaheer — data ingestion, corpus versioning & structure-aware chunking; Muhammad Moazzan — retrieval, Roman Urdu expansion & evaluation; Abdullah Iftikhar — evidence gate, answer layer, UI & demo.
 
 ---
 

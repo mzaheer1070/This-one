@@ -4,14 +4,14 @@ Status: **preliminary, retrieval-only, 20 hand-written questions** (English 18, 
 
 ## Headline
 
-| Metric | Naive RAG baseline | Table-aware prototype v1 |
+| Retrieval-only metric | Naive RAG baseline | Table-aware prototype v1 |
 |---|---:|---:|
 | Evidence in top-1 chunk (answerable, n=18) | 5/18 (27.8%) | 16/18 (88.9%) |
 | Evidence in top-3 chunks (answerable, n=18) | 9/18 (50.0%) | 18/18 (100.0%) |
 | Correct refusals (unanswerable, n=2) | 0/2 (0.0%) | 2/2 (100.0%) |
 | Supported/refused correctly — retrieval-only score (n=20) | 5/20 (25.0%) | 18/20 (90.0%) |
 
-Naive baseline = flat 600-character chunks over raw extracted text, one BM25 index, no metadata, no abstention. Prototype v1 = heading/table-aware chunks (section + one chunk per table row), a small English/Roman-Urdu expansion glossary, a recency prior for the Fall 2027 admissions page, and a lexical-coverage + answer-type abstention rule.
+Naive baseline = flat 600-character chunks over raw extracted text, one BM25 index, no metadata, no abstention. Prototype v1 = structure-aware chunks (161 heading/section/page chunks + 40 hand-curated row-level records = 201), a small English/Roman-Urdu expansion glossary, a 1.20x recency prior for the Fall 2027 admissions page, and a rule-based lexical-coverage + answer-type refusal gate. This is a retrieval-only pilot with no LLM generation, no runtime conflict detection and no calibrated threshold.
 
 ## Accuracy by question category (evidence in top-1 chunk)
 

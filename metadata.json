@@ -1,5 +1,5 @@
 {
   "name": "NUTECH Admissions QA Evaluation Workbench",
-  "description": "Table-aware, citation-grounded retrieval evaluation workbench comparing a naive flat-chunk BM25 baseline against a structured prototype for English and Roman Urdu NUTECH admissions documents.",
+  "description": "Structure-aware retrieval evaluation workbench comparing a naive flat-chunk BM25 baseline against a prototype using section/page and hand-curated row chunks, a Roman Urdu glossary and rule-based refusal on NUTECH admissions documents.",
   "requestFramePermissions": []
 }

@@ -94,8 +94,9 @@ lines.append(f"| Correct refusals (unanswerable, n={n_un}) | {pct(naive_ref, n_u
 lines.append(f"| Supported/refused correctly — retrieval-only score (n=20) | {pct(naive_ok, 20)} | {pct(proto_ok, 20)} |")
 lines.append("")
 lines.append("Naive baseline = flat 600-character chunks over raw extracted text, one BM25 index, no metadata, no abstention. "
-             "Prototype v1 = heading/table-aware chunks (section + one chunk per table row), a small English/Roman-Urdu expansion glossary, "
-             "a recency prior for the Fall 2027 admissions page, and a lexical-coverage + answer-type abstention rule.\n")
+             "Prototype v1 = structure-aware chunks (161 heading/section/page chunks + 40 hand-curated row-level records = 201), a small English/Roman-Urdu expansion glossary, "
+             "a 1.20x recency prior for the Fall 2027 admissions page, and a rule-based lexical-coverage + answer-type refusal gate. "
+             "This is a retrieval-only pilot with no LLM generation, no runtime conflict detection and no calibrated threshold.\n")
 
 lines.append("## Accuracy by question category (evidence in top-1 chunk)\n")
 lines.append("| Category | n | Naive top-1 | Prototype top-1 | Prototype top-3 |")

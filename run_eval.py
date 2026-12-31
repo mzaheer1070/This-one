@@ -5,11 +5,12 @@ Two retrieval-only systems are compared on a 20-question hand-built test set
 
 * Naive baseline : flat 600-char chunks of raw extracted text, one BM25 index,
                    top-1 chunk returned as the answer, no metadata, no abstention.
-* Prototype (v1) : heading/table-aware chunks (section chunks plus one chunk per
-                   table row) with source metadata, a small English/Roman-Urdu
-                   query-expansion glossary, a recency prior for the newer Fall
-                   2027 admissions page, and an idf-weighted lexical-coverage
-                   abstention rule.
+* Prototype (v1) : structure-aware chunks = 161 heading/section/page chunks +
+                   40 hand-curated row-level records (201 total), with source
+                   metadata, a small English/Roman-Urdu query-expansion
+                   glossary, a 1.20x recency prior for the newer Fall 2027
+                   admissions page, and a rule-based IDF-coverage + answer-type
+                   refusal gate (not calibrated).
 
 There is no LLM in either system: this measures retrieval / evidence grounding,
 which is the failure point the project is about. Preliminary, 20-question test set.

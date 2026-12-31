@@ -1,22 +1,23 @@
 # Admissions QA — Research Log & Source Index
 
-Date: 31 Dec 2026 · Project folder: `AdmissionsQA/`
+Date: 1 Jan 2027 (updated) · Project folder: `AdmissionsQA/`
 
-This is the local record of the literature search, source links, findings and corrections used for the University Information Assistant (Admissions QA) FYP.
+This is the local record of the literature search, source links, findings and corrections used for the FYP **Reliability-Aware Multilingual University Admissions Question Answering System** (short name: Admissions QA).
 
 ## Local research documents
 
 | File | Purpose |
 |---|---|
-| `AdmissionsQA_Research_Gap_and_Plan.md` | Full research-gap note: honest verdict, related work, gap statement, research questions, contributions, phased plan, guidelines, fact-check corrections, corrected one-line defence answer, references |
+| `AdmissionsQA_Research_Gap_and_Plan.md` | Full research-gap note: verdict, related work, gap statement, research questions, contributions, phased plan, guidelines, fact-check corrections, corrected one-line defence answer, references |
 | `Related_Work_Verified.md` | Publisher/index-checked metadata for the verified related work; expanded 31 Dec 2026 with chunking/context-sufficiency/abstention papers and safe citation wording |
-| `Defence_Cheatsheet.md` | Short pitch, preliminary numbers with caveats, likely Q&A, corrected claims |
-| `Risks_and_Mitigations.md` | Separate risk register: data, retrieval, evaluation, security, team/timeline risks with mitigations, assumptions, fallback/de-scope plan |
-| `nutech_admissions_qa_doc.md` | Initial proposal/defence document (older, longer version) |
-| `University Information Assistant — FYP Title Defence.pptx` / `.pdf` | Finalized 14-slide deck: 12 main slides + 2 backup related-work slides; speaker notes include claim cautions |
-| `University Admissions QA — FYP Title Defence.pptx` | Earlier 12-slide version kept as a backup |
-| `FYP Defence Presentation - Admissions QA.pptx` / `.pdf` | Older 17-slide version with 5 backup slides; refreshed with softened gap wording |
+| `SRS_AdmissionsQA.md` / `SDS_AdmissionsQA.md` | Current SRS/SDS v1.1: requirements, architecture, data flow, status, acceptance criteria (updated 1 Jan 2027) |
+| `DEFENCE_PACKAGE.md` | Canonical defence script, implementation-status facts, Q&A, demo guide and checklist |
+| `Risks_and_Mitigations.md` | Current risk register: data, retrieval, evaluation, security, team/timeline risks and mitigations |
+| `defence_output/AdmissionsQA_FYP_Design_Defence.pptx` / `.pdf` | Current 12-slide Design Defence deck with embedded speaker notes and verified title/names |
+| `defence_output/demo_backup/` | Offline demo screenshot PDF and four WebP screenshots of the workbench |
 | `Research_Log.md` | This file — search queries, source links, findings and correction log |
+
+> Old title-defence decks, their builders, the initial proposal draft and the superseded cheatsheet were removed on 1 Jan 2027 to avoid conflicting wording. The current source of truth is the files above plus `run_eval.py`, `make_report.py`, `eval/`, `data/`, `out/` and the workbench application files.
 
 ## Search queries used (31 Dec 2026)
 
@@ -99,18 +100,22 @@ This is the local record of the literature search, source links, findings and co
 - Mainstay (formerly AdmitHub) — SMS/chat admissions outreach; Pounce at Georgia State; RCT evidence on enrolment. Comparison: https://www.fullfabric.com/articles/best-ai-software-admissions-teams
 - Ocelot/Gravyty, Element451 — conversational AI + CRM. Roundup: https://dbotmaker.io/best/best-higher-education-chatbots
 
-## Key findings from our own AdmissionsQA folder (verified 31 Dec 2026)
+## Key findings from our own AdmissionsQA folder (verified 1 Jan 2027)
 
-- Corpus: 8 web pages + prospectus 2026 (159 pages) = 9 documents, scraped 30 Dec 2026; 481 naive chunks, 201 clean chunks.
+- Corpus: 8 web pages + Prospectus 2026 (159 pages) = 9 documents, snapshot 30 Dec 2026; 481 naive flat chunks.
+- Prototype chunking: **201 = 161 heading/section/page chunks + 40 hand-curated row-level records**. Most top-1 hits are section/page chunks; the 201 are not all single-row table chunks.
 - Test set: 20 hand-written questions — 18 answerable (16 English + 2 Roman Urdu) + 2 unanswerable; 5 conflict probes.
 - Retrieval-only results (no LLM; prototype tuned in-sample):
-  - evidence in top-1: naive 5/20 → prototype 16/20
-  - evidence in top-3: naive 9/20 → prototype 18/20
+  - evidence in top-1 (answerable n=18): naive 5/18 → prototype 16/18
+  - evidence in top-3 (answerable n=18): naive 9/18 → prototype 18/18
   - correct refusals: naive 0/2 → prototype 2/2
   - supported/refused correctly: naive 5/20 → prototype 18/20
+  - prototype top-1 breakdown: 14/16 non-Roman-Urdu English + 2/2 Roman Urdu = 16/18; rank-1 misses E2 and DOC1 (both in top-3).
 - NUTECH live-source conflicts confirmed: attested photocopies 3 (admissions page) vs 4 (Prospectus 2026 p.63); Engineering eligibility 50%+60% (web) vs 60%+60% (Prospectus p.62); fees 35,000 vs 30,000 admission, 160,000 vs 148,600 semester, 20,000 vs 25,000 security deposit.
 - `summary_numbers.json` and `eval_results.json` now agree on the headline retrieval numbers.
 - **Not implemented yet:** runtime conflict-flag output. `run_eval.py` has no conflict-flag logic; it uses a recency prior that prefers Fall 2027. Conflicts were discovered manually. Conflict-flagging answer layer is the next milestone.
+- **Extraction:** the prototype reads pre-extracted UTF-8 `.txt` snapshots; automated HTML/PDF extraction (pdfplumber/PyMuPDF) is planned, not currently used in the prototype scripts.
+- **Current scope boundary:** the refusal rule is heuristic (coverage ≥ 0.35 + regex answer-type check), not calibrated; dense/hybrid retrieval, LLM answers, inline citations and full web UI are planned.
 
 ## Claim corrections log (31 Dec 2026)
 
@@ -125,6 +130,11 @@ This is the local record of the literature search, source links, findings and co
 9. Two TableRAG papers: cite full title/year each time.
 10. Gap claim must remain "to our knowledge / our review found no public benchmark …", not "nobody has done this."
 11. RAGAS numbers 0.893/0.840 from Simiuc & Alexandrescu are not quoted in the deck because the paywalled full text was not read.
+12. Say "201 chunks = 161 section/page + 40 hand-curated row records", not "201 single-row table chunks". Most top-1 hits are section/page chunks.
+13. Say "rule-based evidence gate/refusal (v1)" for the current threshold; "calibrated" is planned for a development split.
+14. Say "source metadata" for implemented retrieval output; "citation-grounded answers/generated citations" are planned with the answer layer.
+15. Extraction is currently from pre-extracted text snapshots; pdfplumber/PyMuPDF are planned additions.
+16. Correct team spelling in current artefacts: **Muhammad Zaheer, Muhammad Moazzan, Abdullah Iftikhar**. Do not reintroduce Muhamad/Mohamad/Mozzan/Mozan variants.
 
 ## Corrected one-line defence answer
 
@@ -132,4 +142,4 @@ This is the local record of the literature search, source links, findings and co
 
 ## Repo / folder check
 
-Everything admissions-related now lives in `C:\.Z\Semester\Semester 7\FYP\AdmissionsQA\`. The FYP root keeps only shared idea-comparison files (`FYP_3_Ideas_PPT_Content.md`, `generate_workflow_diagrams.py`) and the non-admissions decks/scripts.
+Everything admissions-related lives in `C:\.Z\Semester\Semester 7\FYP\AdmissionsQA\`. The duplicate `___Git/This-one` checkout contents and the earlier `Defence_Final` title-defence folder were removed on 1 Jan 2027 after syncing their latest corrected files; the FYP root keeps only shared idea-comparison files and non-admissions decks/scripts. (An empty `___Git/This-one` directory shell remained locked by another process at the time of cleanup and can be deleted once that process releases it; no files remain inside.)

@@ -32,46 +32,46 @@ const SLIDE_W = 13.333;
 const SLIDE_H = 7.5;
 
 const PROJECT_TITLE =
-  'Admissions QA — Table-Aware, Citation-Grounded Question Answering with Calibrated Abstention for English and Roman Urdu Administrative Documents';
+  'Admissions QA — Reliability-Aware Multilingual University Admissions Question Answering System';
 
 const FOOTER_TEXT = 'NUTECH • Department of Computer Science • BSCS CS-23A • FYP Design Defence (SRS & SDS)';
 
 const SPEAKER_NOTES: string[] = [
   // Slide 1 (0:00 - 0:25 = 25s)
-  `[0:00–0:25 | 25s] Assalam-o-Alaikum respected panel members. Today we present our BSCS Final Year Project Design Defence (SRS and SDS): Admissions QA — Table-Aware, Citation-Grounded Question Answering with Calibrated Abstention for English and Roman Urdu Administrative Documents. Our team is Muhammad Zaheer (F23605043), Muhammad Moazzan (F23605016), and Abdullah Iftikhar (F23605042), supervised by Ma'am Amna Ikram.`,
+  `[0:00–0:25 | 25s] Assalam-o-Alaikum respected panel members. Today we present our BSCS Final Year Project Design Defence (SRS and SDS): Admissions QA — Reliability-Aware Multilingual University Admissions Question Answering System. Our team is Muhammad Zaheer (F23605043), Muhammad Moazzan (F23605016), and Abdullah Iftikhar (F23605042), supervised by Ma'am Amna Ikram.`,
 
   // Slide 2 (0:25 - 0:40 = 15s)
   `[0:25–0:40 | 15s] Here is our roadmap: we cover the problem and real NUTECH conflicts, our aim and measurable objectives, existing solutions and our qualified research gap, the proposed system and honest implementation status, our SRS/SDS architecture, scope, methodology with preliminary pilot results, timeline, risks, team roles, and a short live retrieval demonstration.`,
 
   // Slide 3 (0:40 - 1:30 = 50s)
-  `[0:40–1:30 | 50s] This is not a generic chatbot pitch—it addresses four concrete reliability failures in administrative document QA. Official NUTECH information is spread across web pages and a 159-page prospectus, packed inside numeric tables, queried in English and Roman Urdu, and contains real version conflicts. On 30 December 2026 we verified five real discrepancies across live sources: the Fall 2027 admissions page lists application fee as PKR 5,000, admission fee as 35,000, and semester fee as 160,000, while the 2025 fee page and Prospectus 2026 (p.67) list 3,000, 30,000, and 148,600. Attested photocopies are three on the web page versus four in Prospectus p.63. Engineering SSC eligibility is 50% on the web page versus 60% in the prospectus. A model guessing from memory or stale text can directly mislead applicants.`,
+  `[0:40–1:30 | 50s] This is not a generic chatbot pitch—it addresses four concrete reliability failures in administrative document QA. Official NUTECH information is spread across web pages and a 159-page prospectus, packed inside numeric tables, queried in English and Roman Urdu, and contains real version conflicts. On 30 December 2026 we verified six conflicting items across live sources: the Fall 2027 admissions page lists application fee as PKR 5,000, admission fee as 35,000, and semester fee as 160,000, while the 2025 fee page and Prospectus 2026 (p.67) list 3,000, 30,000, and 148,600. Attested photocopies are three on the web page versus four in Prospectus p.63. Engineering SSC eligibility is 50% on the web page versus 60% in the prospectus. A model guessing from memory or stale text can directly mislead applicants.`,
 
   // Slide 4 (1:30 - 2:10 = 40s)
-  `[1:30–2:10 | 40s] Our aim is to build and reproducibly evaluate a reliability-aware QA pipeline over official NUTECH admissions documents in English and Roman Urdu. On this slide we cleanly separate completed v1 objectives from planned Phase 1 and Phase 2 targets. Currently implemented: official corpus ingestion (9 docs), table-aware section and row chunking, Roman Urdu glossary expansion v1, BM25 with a Fall 2027 recency prior, coverage and answer-type abstention v1, and our reproducible evaluation scripts. Planned next: multilingual dense embeddings with RRF hybrid retrieval, automatic cross-version conflict detection and disclosure, evidence-constrained answer generation, a full web UI, and a 50–100 query held-out benchmark.`,
+  `[1:30–2:10 | 40s] Our aim is to build and reproducibly evaluate a reliability-aware QA pipeline over official NUTECH admissions documents in English and Roman Urdu. On this slide we cleanly separate completed v1 objectives from planned Phase 1 and Phase 2 targets. Currently implemented: official corpus ingestion (9 docs), structure-aware chunking (161 section/page chunks plus 40 hand-curated row records), Roman Urdu glossary expansion v1, BM25 with a Fall 2027 recency prior, coverage and answer-type abstention v1, and our reproducible evaluation scripts. Planned next: multilingual dense embeddings with RRF hybrid retrieval, automatic cross-version conflict detection and disclosure, evidence-constrained answer generation, a full web UI, and a 50–100 query held-out benchmark.`,
 
   // Slide 5 (2:10 - 3:10 = 60s)
   `[2:10–3:10 | 60s] Admissions RAG already exists, so we do not claim to invent RAG, BM25, chunking, or abstention. Academic work covers individual pieces: Simiuc & Alexandrescu (2026), Marcel (EMNLP 2025), URAG (2025), and especially Tran, Nguyen & Ngo (2026, Can Tho University), which is the closest prior work using parent-child chunking for Vietnamese admissions fees and quotas. On language, Butt et al. (2025), Maqbool et al. (2025), and CUIConnect (2026) examine Urdu/Roman Urdu systems. TimelyRAG (2026), T-GRAG (2025), and Vera-Life (2026) study versioned evidence, while UAEval4RAG (ACL 2025) and CiteGuard-RAG (2026) define refusal metrics. Crucially, Dey's 2026 review of 59 studies found only 10 tested on real user questions. Our qualified gap is that our review found no public, reproducible evaluation jointly combining all four reliability challenges on English/Roman Urdu Pakistani administrative documents.`,
 
   // Slide 6 (3:10 - 4:10 = 60s)
-  `[3:10–4:10 | 60s] This slide maps every Admissions QA feature to its exact current status using green for Implemented, blue for Implemented v1, and dashed amber for Planned. Today, our retrieval prototype handles document ingestion, table-aware chunking (201 clean chunks versus 481 naive flat chunks), Roman Urdu glossary expansion v1, BM25 ranking with a 1.20x Fall 2027 recency prior, citation metadata attachment, and an IDF-weighted coverage plus answer-type refusal rule (threshold 0.35). We deliberately mark automatic conflict detection, dual-source disclosure, evidence-constrained LLM answer generation, dense hybrid RRF search, and the full end-user web app as Planned. Today's prototype is a retrieval and evaluation workbench, not a complete deployed conversational app.`,
+  `[3:10–4:10 | 60s] This slide maps every Admissions QA feature to its exact current status using green for Implemented, blue for Implemented v1, and dashed amber for Planned. Today, our retrieval prototype handles document ingestion, structure-aware chunking (161 section/page chunks plus 40 hand-curated row records, 201 total, versus 481 naive flat chunks), Roman Urdu glossary expansion v1, BM25 ranking with a 1.20x Fall 2027 recency prior, source metadata attachment, and an IDF-weighted coverage plus answer-type refusal rule (threshold 0.35). We deliberately mark automatic conflict detection, dual-source disclosure, evidence-constrained LLM answer generation, dense hybrid RRF search, and the full end-user web app as Planned. Today's prototype is a retrieval and evaluation workbench, not a complete deployed conversational app.`,
 
   // Slide 7 (4:10 - 5:50 = 100s)
-  `[4:10–5:50 | 100s] Here is our SDS system architecture. Solid boxes show the 11 implemented stages running today: (1) 8 official HTML pages plus the 159-page Prospectus 2026 PDF; (2) text extraction to UTF-8; (3) section-aware and single-row table chunking; (4) metadata tagging (document, section/page, date) into the index; (5) user query input; (6) lowercase, stopword removal, and Roman Urdu glossary expansion; (7) BM25 lexical scoring with a configurable 1.20x Fall 2027 recency prior; (8) top-3 candidate selection; (9) IDF-weighted coverage threshold (0.35) and regex answer-type checks for fees and dates; (10) either supported evidence pass or calibrated refusal with Admissions Office handoff; and (11) source metadata and raw chunk display. Notice the dashed amber zone at the bottom: multilingual dense embeddings + RRF, automatic conflict detection and dual-source disclosure, evidence-constrained answer generation (JSON with inline citations), and the full web UI are strictly planned next phases, cleanly decoupled from the core retrieval pipeline.`,
+  `[4:10–5:50 | 100s] Here is our SDS system architecture. Solid boxes show the 11 implemented stages running today: (1) 8 official HTML pages plus the 159-page Prospectus 2026 PDF; (2) text extraction to UTF-8; (3) section/page chunks plus 40 hand-curated row records; (4) metadata tagging (document, section/page, snapshot label) into the index; (5) user query input; (6) lowercase, stopword removal, and Roman Urdu glossary expansion; (7) BM25 lexical scoring with a configurable 1.20x Fall 2027 recency prior; (8) top-3 candidate selection; (9) IDF-weighted coverage threshold (0.35) and regex answer-type checks for fees and dates; (10) either supported evidence pass or a rule-based refusal with Admissions Office handoff; and (11) source metadata and raw chunk display. Notice the dashed amber zone at the bottom: multilingual dense embeddings + RRF, automatic conflict detection and dual-source disclosure, evidence-constrained answer generation (JSON with inline citations), and the full web UI are strictly planned next phases, cleanly decoupled from the core retrieval pipeline.`,
 
   // Slide 8 (5:50 - 6:25 = 35s)
   `[5:50–6:25 | 35s] To keep delivery realistic for three BSCS students, our scope focuses on public NUTECH undergraduate admissions documents in English and Roman Urdu covering fees, eligibility, merit, NUET dates, scholarships, documents, and refunds. Our target users are applicants, parents, admissions staff, and researchers. Out of scope: online fee payments, student logins, ERP/Odoo integration, live merit-list scraping, WhatsApp bots, and campus services like hostel booking or parking. Core retrieval runs locally on CPU with zero paid API dependency. Main current limitations: BM25-only (no dense vectors yet), small glossary, no LLM answer generator, and no runtime conflict flags yet.`,
 
-  // Slide 9 (6:25 - 7:15 = 50s — includes reconciled 16/18 vs 14/18 explanation + caveats)
-  `[6:25–7:15 | 50s] Our development follows an iterative 9-stage lifecycle with reproducible baselines. On our preliminary retrieval-only pilot of 20 hand-written questions (16 English answerable, 2 Roman Urdu answerable, 2 unanswerable traps), the naive 600-character flat-chunk BM25 baseline achieves 5/18 (28%) Support@1, 9/18 (50%) Support@3, 0/2 refusals, and 5/20 (25%) overall. Our table-aware prototype v1 achieves 16/18 (89%) Support@1, 18/18 (100%) Support@3, 2/2 refusals, and 18/20 (90%) overall. Note on the earlier 14/18 vs 16/18 question: we verified directly against eval_results.json—14/16 is English-only Support@1, plus 2/2 Roman Urdu equals 16/18 total answerable Support@1. There is no data conflict. Caveats: this is retrieval-only with no LLM, hand-written, small (n=20), and tuned in-sample—so results are optimistic and cannot be generalized. Planned metrics on a 50–100 held-out dual-annotated benchmark include conflict recall, citation faithfulness, exact numeric accuracy, and latency.`,
+  // Slide 9 (6:25 - 7:15 = 50s — includes 16/18 breakdown (14/16 English + 2/2 Roman Urdu) + caveats)
+  `[6:25–7:15 | 50s] Our development follows an iterative 9-stage lifecycle with reproducible baselines. On our preliminary retrieval-only pilot of 20 hand-written questions (16 English answerable, 2 Roman Urdu answerable, 2 unanswerable traps), the naive 600-character flat-chunk BM25 baseline achieves 5/18 (28%) Support@1, 9/18 (50%) Support@3, 0/2 refusals, and 5/20 (25%) overall. Our table-aware prototype v1 achieves 16/18 (89%) Support@1, 18/18 (100%) Support@3, 2/2 refusals, and 18/20 (90%) overall. Breakdown: 14/16 non-Roman-Urdu English plus 2/2 Roman Urdu equals 16/18 total answerable Support@1. Caveats: this is retrieval-only with no LLM, hand-written, small (n=20), and tuned in-sample—so results are optimistic and cannot be generalized. Planned metrics on a 50–100 held-out dual-annotated benchmark include conflict recall, citation faithfulness, exact numeric accuracy, and latency.`,
 
   // Slide 10 (7:15 - 7:35 = 20s)
   `[7:15–7:35 | 20s] Our proposed remaining roadmap separates completed December 2026 foundation work—corpus, manual conflict audit, 20-question pilot, BM25 prototype, and SRS/SDS draft—from proposed next phases: finalizing design and dual-annotated 50–100 query benchmark, adding multilingual dense + RRF retrieval, implementing automatic conflict detection and dual-source disclosure, building the evidence-constrained answer generator and full UI, running held-out ablation tests, and finishing the final thesis and live demo. Dates are proposed pending supervisor approval.`,
 
   // Slide 11 (7:35 - 8:05 = 30s)
-  `[7:35–8:05 | 30s] Resources are lightweight and open-source: Python, local CPU, public NUTECH HTML/PDF documents, Git/GitHub, and our Node/Vite evaluation workbench. Key risks from our risk register—conflicting sources, PDF table errors, Roman Urdu variants, small test set/leakage, hallucination, and scope creep—are paired with concrete mitigations. Responsibilities follow our SRS: Muhammad Zaheer leads data ingestion, versioning, and table-aware chunking; Muhammad Moazzan leads retrieval, Roman Urdu expansion, and evaluation; Abdullah Iftikhar leads abstention, answer layer, UI, and demo. Deliverables are SRS, SDS, working prototype, benchmark dataset, evaluation reports, and final FYP report.`,
+  `[7:35–8:05 | 30s] Resources are lightweight and open-source: Python, local CPU, public NUTECH HTML/PDF documents, Git/GitHub, and our Node/Vite evaluation workbench. Key risks from our risk register—conflicting sources, PDF table errors, Roman Urdu variants, small test set/leakage, hallucination, and scope creep—are paired with concrete mitigations. Responsibilities follow our SRS: Muhammad Zaheer leads data ingestion, versioning, and structure-aware chunking; Muhammad Moazzan leads retrieval, Roman Urdu expansion, and evaluation; Abdullah Iftikhar leads abstention, answer layer, UI, and demo. Deliverables are SRS, SDS, working prototype, benchmark dataset, evaluation reports, and final FYP report.`,
 
   // Slide 12 (8:05 - 9:45 = 100s total including 80s live demo + 20s close/transition)
-  `[8:05–9:25 | 80s LIVE DEMO] Before closing, let us run a quick 80-second live demonstration of our implemented retrieval workbench: (1) English fee query: "What is the application processing fee for undergraduate admission under the Fall 2027 schedule?" — showing the clean row chunk with PKR 5,000 versus naive boilerplate chunk; (2) Roman Urdu query: "Admission fee kitni hai?" — showing glossary expansion retrieving PKR 35,000 instead of the refund page; (3) Source metadata & manual conflict audit table; (4) Unanswerable query: "What is the monthly hostel fee at NUTECH?" — showing the coverage + answer-type gate refusing safely rather than guessing. [9:25–10:00 | 35s] Thank you for your time. Our project title is Admissions QA, and we now welcome your questions and feedback.`,
+  `[8:05–9:25 | 80s LIVE DEMO] Before closing, let us run a quick 80-second live demonstration of our implemented retrieval workbench: (1) English fee query: "What is the application processing fee for undergraduate admission under the Fall 2027 schedule?" — showing the Fall 2027 fee-table section chunk containing PKR 5,000 versus naive boilerplate chunk; (2) Roman Urdu query: "Admission fee kitni hai?" — showing glossary expansion retrieving PKR 35,000 instead of the refund page; (3) Source metadata & manual conflict audit table; (4) Unanswerable query: "What is the monthly hostel fee at NUTECH?" — showing the coverage + answer-type gate refusing safely rather than guessing. [9:25–10:00 | 35s] Thank you for your time. Our project title is Admissions QA, and we now welcome your questions and feedback.`,
 ];
 
 // ---------------------------------------------------------------------------
@@ -291,7 +291,7 @@ async function buildPptx(outPath: string) {
       color: C.white,
     });
     s.addText(
-      'Table-Aware, Citation-Grounded Question Answering with Calibrated Abstention for English and Roman Urdu Administrative Documents',
+      'Reliability-Aware Multilingual University Admissions Question Answering System',
       {
         x: 0.85,
         y: 2.48,
@@ -321,7 +321,7 @@ async function buildPptx(outPath: string) {
       x: 4.95, y: 4.58, w: 4.2, h: 0.65, fontFace: FONT, fontSize: 12, color: C.white, lineSpacingMultiple: 1.3,
     });
 
-    s.addText('RELIABILITY EVALUATION FOCUS (NOT A GENERIC CHATBOT)', {
+    s.addText('TABLE-AWARE RETRIEVAL  •  EVIDENCE-BASED REFUSAL  •  VERSION AWARENESS', {
       x: 0.85,
       y: 6.28,
       w: 8.3,
@@ -539,7 +539,7 @@ async function buildPptx(outPath: string) {
 
     const doneObjs = [
       ['O1. Official Corpus Collection', '9 NUTECH documents ingested (8 HTML pages + 159-page Prospectus 2026 PDF, dated snapshot 30 Dec 2026).'],
-      ['O2. Table-Aware Chunking', '201 heading + single-row table chunks preserving fee, date, eligibility, merit, and refund headers vs. 481 flat chunks.'],
+      ['O2. Structure-Aware Chunking', '201 chunks = 161 heading/section/page chunks + 40 hand-curated row-level records vs. 481 flat chunks.'],
       ['O3. Roman Urdu Expansion (v1)', 'Domain glossary normalizes common Roman Urdu terms (e.g., kitni/kitne/chahiye) before lexical ranking.'],
       ['O4. BM25 + Recency Prior + Abstention (v1)', 'Top-3 ranking with 1.20× Fall 2027 weight plus IDF coverage (0.35) & answer-type refusal checks.'],
     ];
@@ -619,7 +619,7 @@ async function buildPptx(outPath: string) {
       x: 0.78, y: 5.16, w: 7.7, h: 0.24, fontFace: FONT, fontSize: 10, bold: true, color: C.accent,
     });
     s.addText(
-      'Although RAG, table-aware retrieval, multilingual retrieval, temporal/version-aware retrieval, and abstention have each been studied separately, our literature review found no public, reproducible evaluation of a grounded university-admissions QA system that jointly addresses (i) table-heavy administrative documents, (ii) English/Roman Urdu queries, (iii) conflicting official document versions, and (iv) calibrated refusal with human-office handoff.',
+      'Although RAG, table-aware retrieval, multilingual retrieval, temporal/version-aware retrieval, and abstention have each been studied separately, our literature review found no public, reproducible evaluation of a grounded university-admissions QA system that jointly addresses (i) table-heavy administrative documents, (ii) English/Roman Urdu queries, (iii) conflicting official document versions, and (iv) evidence-based refusal with human-office handoff.',
       { x: 0.78, y: 5.44, w: 7.74, h: 1.26, fontFace: FONT, fontSize: 9.8, color: C.navy, lineSpacingMultiple: 1.24 },
     );
 
@@ -657,10 +657,10 @@ async function buildPptx(outPath: string) {
 
     const features: Array<[string, string, 'impl' | 'v1' | 'planned', string]> = [
       ['Document Ingestion', '9 official NUTECH docs (8 HTML pages + 159-page Prospectus PDF) extracted to UTF-8 with dated snapshot (30 Dec 2026).', 'impl', 'IMPLEMENTED'],
-      ['Table-Aware Chunking', 'Heading/section chunks + 1 self-contained chunk per fee, date, eligibility, merit & refund row (201 vs. 481 flat chunks).', 'impl', 'IMPLEMENTED'],
+      ['Structure-Aware Chunking', '161 section/page chunks + 40 hand-curated row records (201 total) vs. 481 flat chunks.', 'impl', 'IMPLEMENTED'],
       ['Roman Urdu Expansion', 'Lowercasing, stopword filtering & domain glossary mapping common Roman Urdu terms (kitni, kitne, chahiye).', 'v1', 'IMPLEMENTED v1'],
       ['BM25 + Recency Prior', 'Lexical BM25 ranking returning top-3 chunks with configurable 1.20× recency weight for Fall 2027 admissions page.', 'impl', 'IMPLEMENTED'],
-      ['Citation Metadata', 'Every retrieved chunk carries document ID, section/PDF page, and source label for full traceability.', 'impl', 'IMPLEMENTED'],
+      ['Source Metadata', 'Every retrieved chunk carries document ID, section/PDF page, and source label for full traceability.', 'impl', 'IMPLEMENTED'],
       ['Coverage & Refusal Gate', 'IDF-weighted query coverage (0.35) + regex answer-type check (fee needs amount; date needs date) → safe refusal.', 'v1', 'IMPLEMENTED v1'],
       ['Conflict Detection & Disclosure', 'Automatic cross-version detection displaying conflicting values side-by-side with effective dates & office warning.', 'planned', 'PLANNED'],
       ['Dense Hybrid + Grounded LLM', 'Multilingual dense embeddings + RRF fusion, evidence-only JSON answer generation & full end-user web UI.', 'planned', 'PLANNED'],
@@ -705,7 +705,7 @@ async function buildPptx(outPath: string) {
       'SDS System Architecture',
       'System Workflow / High-Level Design',
       7,
-      'Exact 11-stage implemented retrieval pipeline (solid) cleanly separated from planned Phase 1–2 extensions (dashed)',
+      '11-stage prototype pipeline (solid = implemented; dashed = planned Phase 1–2 extensions)',
     );
 
     const drawStage = (
@@ -745,11 +745,11 @@ async function buildPptx(outPath: string) {
     });
     drawStage(0.55, 1.66, 2.82, 0.98, '1', 'NUTECH Sources', '8 HTML pages + 159-p Prospectus 2026 PDF (30 Dec 2026)');
     arrowR(3.43, 2.07);
-    drawStage(3.77, 1.66, 2.75, 0.98, '2', 'Extraction & Prep', 'HTML/PDF → clean UTF-8 text; whitespace normalization');
+    drawStage(3.77, 1.66, 2.75, 0.98, '2', 'Extraction & Prep', 'Pre-extracted UTF-8 snapshots; whitespace normalized');
     arrowR(6.58, 2.07);
-    drawStage(6.92, 1.66, 2.85, 0.98, '3', 'Table-Aware Chunking', 'Heading sections + 1 chunk per fee/date/elig./refund row (201)');
+    drawStage(6.92, 1.66, 2.85, 0.98, '3', 'Structure-Aware Chunking', '161 section/page + 40 hand-curated row records (201)');
     arrowR(9.83, 2.07);
-    drawStage(10.17, 1.66, 2.61, 0.98, '4', 'Metadata & Index', 'Doc title, section/page, date tag → BM25 inverted index');
+    drawStage(10.17, 1.66, 2.61, 0.98, '4', 'Metadata & Index', 'Doc ID, section/page, snapshot meta → BM25 index');
 
     // Connector down from Stage 4 to Stage 7
     s.addShape('downArrow', { x: 11.4, y: 2.7, w: 0.18, h: 0.34, fill: { color: C.teal }, line: { type: 'none' } });
@@ -770,9 +770,9 @@ async function buildPptx(outPath: string) {
     s.addShape('downArrow', { x: 11.4, y: 4.12, w: 0.18, h: 0.3, fill: { color: C.accent }, line: { type: 'none' } });
 
     // Row 3: Evidence Gate & Output (Stages 9–11) — right to left or clear left-to-right
-    drawStage(0.55, 4.46, 3.9, 0.96, '11', 'Evidence & Citation Display', 'Raw chunks, scores, doc/page/date metadata (Workbench)', C.tealSoft, C.teal);
+    drawStage(0.55, 4.46, 3.9, 0.96, '11', 'Evidence & Metadata Display', 'Raw chunks, scores, doc/page/date metadata (Workbench)', C.tealSoft, C.teal);
     s.addShape('leftArrow', { x: 4.52, y: 4.86, w: 0.28, h: 0.16, fill: { color: C.teal }, line: { type: 'none' } });
-    drawStage(4.86, 4.46, 3.7, 0.96, '10', 'Pass OR Calibrated Refusal', 'Supported evidence pass, or refuse + Admissions Office notice', C.tealSoft, C.teal);
+    drawStage(4.86, 4.46, 3.7, 0.96, '10', 'Pass OR Rule-Based Refusal', 'Supported evidence pass, or refuse + Admissions Office notice', C.tealSoft, C.teal);
     s.addShape('leftArrow', { x: 8.62, y: 4.86, w: 0.28, h: 0.16, fill: { color: C.accent }, line: { type: 'none' } });
     drawStage(8.96, 4.46, 3.82, 0.96, '9', 'Coverage & Type Gate (v1)', 'IDF coverage ≥ 0.35 + regex check (fee=amount, date=date)', C.accentSoft, C.accent);
 
@@ -834,7 +834,7 @@ async function buildPptx(outPath: string) {
       'Official public NUTECH undergraduate admissions docs (snapshot 30 Dec 2026).',
       'English and Roman Urdu / code-mixed questions.',
       'Topics: fees, eligibility, merit formula, NUET schedule, scholarships, required documents & fee refunds.',
-      'Table-aware chunking, retrieval, citations, planned conflict disclosure & safe refusal.',
+      'Structure-aware chunking, retrieval, source metadata, planned conflict disclosure & evidence-based refusal.',
       'Reproducible evaluation benchmark (n=20 pilot → 50–100 held-out).',
     ], 9.8);
 
@@ -857,7 +857,7 @@ async function buildPptx(outPath: string) {
       x: 0.8, y: 5.52, w: 5.4, h: 0.24, fontFace: FONT, fontSize: 10.8, bold: true, color: C.navy,
     });
     addBullets(s, 0.8, 5.8, 5.45, 0.94, [
-      'Zero hardware cost — runs locally on standard laptop CPU (<1s latency).',
+      'Zero hardware cost — runs locally on standard laptop CPU; latency not formally benchmarked.',
       'Public official documents only — no student CNICs or private records.',
       'Open-source stack (Python, BM25, Vite/React workbench).',
     ], 9.2);
@@ -882,7 +882,7 @@ async function buildPptx(outPath: string) {
       'Methodology & Validation',
       'Development Methodology and Validation',
       9,
-      'Reconciled preliminary retrieval-only pilot results (no LLM) + planned held-out benchmark metrics',
+      'Preliminary retrieval-only pilot results (no LLM) + planned held-out benchmark metrics',
     );
 
     // Top 9-step lifecycle strip
@@ -906,7 +906,7 @@ async function buildPptx(outPath: string) {
       x: 0.55, y: 1.98, w: 12.2, h: 0.2, fontFace: FONT, fontSize: 8.2, color: C.muted, align: 'right',
     });
 
-    // Left: Reconciled Pilot Results Table
+    // Left: Preliminary Pilot Results Table
     addCard(s, 0.55, 2.26, 6.75, 3.6);
     s.addText('Preliminary Pilot Results  (Retrieval-Only, n = 20)', {
       x: 0.78, y: 2.4, w: 6.2, h: 0.28, fontFace: FONT, fontSize: 12, bold: true, color: C.navy,
@@ -938,7 +938,7 @@ async function buildPptx(outPath: string) {
       border: { pt: 0.55, color: C.border }, fill: C.white, valign: 'middle', margin: [4, 6, 4, 6],
     });
     s.addText(
-      '* Reconciled from eval_results.json (verified exact match): 14/16 non-Roman-Urdu English + 2/2 Roman Urdu = 16/18 total answerable Support@1. Missed at rank-1: E2 and DOC1 (both found in top-3).',
+      '* Breakdown: 14/16 non-Roman-Urdu English + 2/2 Roman Urdu = 16/18 answerable Support@1. Rank-1 misses: E2, DOC1 (both in top-3).',
       { x: 0.78, y: 5.2, w: 6.3, h: 0.52, fontFace: FONT, fontSize: 8.2, color: C.body },
     );
 
@@ -953,7 +953,7 @@ async function buildPptx(outPath: string) {
       ['Correct refusal (unanswerable)', 'impl', 'MEASURED'],
       ['False refusal rate (answerable)', 'planned', 'PLANNED'],
       ['Conflict detection recall', 'planned', 'PLANNED'],
-      ['Citation faithfulness (≥95%)', 'planned', 'PLANNED'],
+      ['Citation faithfulness (target TBD)', 'planned', 'PLANNED'],
       ['Exact numeric/table correctness', 'planned', 'PLANNED'],
       ['End-to-end query latency', 'planned', 'PLANNED'],
     ];
@@ -1050,7 +1050,7 @@ async function buildPptx(outPath: string) {
       'Execution Plan',
       'Resources, Risks, Team Roles and Deliverables',
       11,
-      'Responsibilities per SRS v1.0 (31 Dec 2026) • Risk mitigations drawn from Risks_and_Mitigations.md',
+      'Responsibilities per SRS v1.1 (1 Jan 2027) • Risk mitigations drawn from Risks_and_Mitigations.md',
     );
 
     // Top Left: Resources
@@ -1088,11 +1088,11 @@ async function buildPptx(outPath: string) {
 
     // Bottom Left: Team Roles (SRS)
     addCard(s, 0.55, 4.08, 7.65, 2.66);
-    s.addText('Team Responsibilities  (Proposed per SRS v1.0)', {
+    s.addText('Team Responsibilities  (Proposed per SRS v1.1)', {
       x: 0.78, y: 4.24, w: 7.2, h: 0.26, fontFace: FONT, fontSize: 11.5, bold: true, color: C.navy,
     });
     const teamCards = [
-      ['Muhammad Zaheer', 'F23605043', 'Data ingestion, official documents, corpus versioning & table-aware chunking.'],
+      ['Muhammad Zaheer', 'F23605043', 'Data ingestion, official documents, corpus versioning & structure-aware chunking.'],
       ['Muhammad Moazzan', 'F23605016', 'Retrieval ranking, Roman Urdu expansion & reproducible evaluation.'],
       ['Abdullah Iftikhar', 'F23605042', 'Abstention gate, grounded answer layer, web UI & demo.'],
     ];
@@ -1236,7 +1236,7 @@ function buildPdf(outPath: string) {
     doc.fillColor('#CBD5E1').font('Helvetica').fontSize(10.5).text('Department of Computer Science  •  FYP Design Presentation – CS-23', PT(0.85), PT(1.04), { width: PT(8.4) });
     doc.fillColor('#FFFFFF').font('Helvetica-Bold').fontSize(36).text('Admissions QA', PT(0.85), PT(1.78), { width: PT(8.2) });
     doc.fillColor('#E2E8F0').font('Helvetica').fontSize(16.5).text(
-      'Table-Aware, Citation-Grounded Question Answering with Calibrated Abstention for English and Roman Urdu Administrative Documents',
+      'Reliability-Aware Multilingual University Admissions Question Answering System',
       PT(0.85), PT(2.5), { width: PT(8.1), lineGap: 4 },
     );
     doc.moveTo(PT(0.85), PT(4.05)).lineTo(PT(8.65), PT(4.05)).strokeColor(hex(C.accent)).lineWidth(1.5).stroke();
@@ -1244,7 +1244,7 @@ function buildPdf(outPath: string) {
     doc.fillColor('#FFFFFF').font('Helvetica').fontSize(10.5).text('SRS & SDS Design Defence\n1 January 2027 • BSCS CS-23A', PT(0.85), PT(4.6), { lineGap: 3 });
     doc.fillColor('#7DD3FC').font('Helvetica-Bold').fontSize(7.8).text('OFFICIAL SUPERVISOR', PT(4.95), PT(4.36));
     doc.fillColor('#FFFFFF').font('Helvetica').fontSize(10.5).text("Ma'am Amna Ikram\nDepartment of Computer Science", PT(4.95), PT(4.6), { lineGap: 3 });
-    doc.fillColor('#94A3B8').font('Helvetica-Bold').fontSize(8.2).text('RELIABILITY EVALUATION FOCUS (NOT A GENERIC CHATBOT)', PT(0.85), PT(6.3));
+    doc.fillColor('#94A3B8').font('Helvetica-Bold').fontSize(8.2).text('TABLE-AWARE RETRIEVAL  •  EVIDENCE-BASED REFUSAL  •  VERSION AWARENESS', PT(0.85), PT(6.3));
 
     doc.fillColor('#7DD3FC').font('Helvetica-Bold').fontSize(8.5).text('TEAM MEMBERS', PT(10.1), PT(1.05));
     [
@@ -1354,7 +1354,7 @@ function buildPdf(outPath: string) {
     doc.fillColor('#FFFFFF').font('Helvetica-Bold').fontSize(9.4).text('COMPLETED OBJECTIVES  (Implemented / v1)', PT(0.76), PT(2.61));
     [
       ['O1. Official Corpus Collection', '9 NUTECH docs (8 HTML + 159-p Prospectus 2026 PDF, snapshot 30 Dec 2026).'],
-      ['O2. Table-Aware Chunking', '201 heading + single-row table chunks vs. 481 flat chunks.'],
+      ['O2. Structure-Aware Chunking', '201 chunks = 161 section/page + 40 row-level records vs. 481 flat chunks.'],
       ['O3. Roman Urdu Expansion (v1)', 'Domain glossary normalizes common Roman Urdu terms (kitni/kitne/chahiye).'],
       ['O4. BM25 + Recency + Abstention (v1)', 'Top-3 ranking, 1.20x Fall 2027 weight, coverage (0.35) & type check.'],
     ].forEach(([t, b], i) => {
@@ -1401,7 +1401,7 @@ function buildPdf(outPath: string) {
     pdfBox(0.55, 5.02, 8.2, 1.82, C.navyLight, C.accent);
     doc.fillColor(hex(C.accent)).font('Helvetica-Bold').fontSize(8.8).text('QUALIFIED RESEARCH GAP  (To our knowledge)', PT(0.78), PT(5.18));
     doc.fillColor(hex(C.navy)).font('Helvetica').fontSize(8.9).text(
-      'Although RAG, table-aware retrieval, multilingual retrieval, temporal/version-aware retrieval, and abstention have each been studied separately, our literature review found no public, reproducible evaluation of a grounded university-admissions QA system that jointly addresses (i) table-heavy administrative documents, (ii) English/Roman Urdu queries, (iii) conflicting official document versions, and (iv) calibrated refusal with human-office handoff.',
+      'Although RAG, table-aware retrieval, multilingual retrieval, temporal/version-aware retrieval, and abstention have each been studied separately, our literature review found no public, reproducible evaluation of a grounded university-admissions QA system that jointly addresses (i) table-heavy administrative documents, (ii) English/Roman Urdu queries, (iii) conflicting official document versions, and (iv) evidence-based refusal with human-office handoff.',
       PT(0.78), PT(5.48), { width: PT(7.72), lineGap: 2.5 },
     );
     pdfBox(8.98, 5.02, 3.8, 1.82);
@@ -1420,10 +1420,10 @@ function buildPdf(outPath: string) {
     doc.fillColor(hex(C.muted)).font('Helvetica').fontSize(8.2).text('Strict honesty rule: BM25-only is never labeled hybrid retrieval; conflict flags & LLM answers are planned.', PT(5.42), PT(1.5), { width: PT(7.3) });
     const feats: Array<[string, string, 'impl' | 'v1' | 'planned', string]> = [
       ['Document Ingestion', '9 official NUTECH docs (8 HTML + 159-p Prospectus) extracted to UTF-8 (snapshot 30 Dec 2026).', 'impl', 'IMPLEMENTED'],
-      ['Table-Aware Chunking', 'Section + single-row table chunks preserving headers (201 vs. 481 flat chunks).', 'impl', 'IMPLEMENTED'],
+      ['Structure-Aware Chunking', '161 section/page + 40 row records, preserving headers (201 vs. 481 flat).', 'impl', 'IMPLEMENTED'],
       ['Roman Urdu Expansion', 'Stopword filtering & domain glossary mapping common Roman Urdu terms.', 'v1', 'IMPLEMENTED v1'],
       ['BM25 + Recency Prior', 'Lexical BM25 top-3 ranking with 1.20x Fall 2027 recency weight.', 'impl', 'IMPLEMENTED'],
-      ['Citation Metadata', 'Document ID, section/page & date label attached to every chunk.', 'impl', 'IMPLEMENTED'],
+      ['Source Metadata', 'Document ID, section/page & date label attached to every chunk.', 'impl', 'IMPLEMENTED'],
       ['Coverage & Refusal Gate', 'IDF coverage (0.35) + regex answer-type check → safe refusal.', 'v1', 'IMPLEMENTED v1'],
       ['Conflict Detection', 'Auto-detect conflicting values & display side-by-side with dates.', 'planned', 'PLANNED'],
       ['Hybrid + Grounded LLM', 'Multilingual dense + RRF fusion, JSON answer layer & full web UI.', 'planned', 'PLANNED'],
@@ -1446,7 +1446,7 @@ function buildPdf(outPath: string) {
 
     // Page 7 — SDS Workflow
     doc.addPage();
-    pdfHeader('SDS System Architecture', 'System Workflow / High-Level Design', 7, 'Exact 11-stage implemented retrieval pipeline (solid) cleanly separated from planned Phase 1–2 extensions (dashed)');
+    pdfHeader('SDS System Architecture', 'System Workflow / High-Level Design', 7, '11-stage prototype pipeline (solid = implemented; dashed = planned Phase 1–2 extensions)');
     const pStage = (x: number, y: number, w: number, h: number, num: string, t: string, sub: string, fill = C.white, border = C.navyMid, dash = false) => {
       pdfBox(x, y, w, h, fill, border, dash);
       doc.roundedRect(PT(x + 0.09), PT(y + 0.09), PT(0.32), PT(0.22), 2).fill(hex(dash ? C.amber : C.navy));
@@ -1457,15 +1457,15 @@ function buildPdf(outPath: string) {
     doc.fillColor(hex(C.teal)).font('Helvetica-Bold').fontSize(7.6).text('OFFLINE INDEXING PIPELINE  (IMPLEMENTED)', PT(0.55), PT(1.44));
     pStage(0.55, 1.66, 2.82, 0.98, '1', 'NUTECH Sources', '8 HTML pages + 159-p Prospectus 2026 PDF');
     pStage(3.77, 1.66, 2.75, 0.98, '2', 'Extraction & Prep', 'HTML/PDF → clean UTF-8 text; normalized');
-    pStage(6.92, 1.66, 2.85, 0.98, '3', 'Table-Aware Chunking', 'Sections + 1 chunk per table row (201 total)');
+    pStage(6.92, 1.66, 2.85, 0.98, '3', 'Structure-Aware Chunking', 'Sections + 1 chunk per table row (201 total)');
     pStage(10.17, 1.66, 2.61, 0.98, '4', 'Metadata & Index', 'Doc/page/date tags → BM25 index');
     doc.fillColor(hex(C.accent)).font('Helvetica-Bold').fontSize(7.6).text('ONLINE QUERY & RETRIEVAL PIPELINE  (IMPLEMENTED v1)', PT(0.55), PT(2.86));
     pStage(0.55, 3.08, 2.82, 0.98, '5', 'User Query Input', 'English, Roman Urdu or code-mixed query');
     pStage(3.77, 3.08, 2.75, 0.98, '6', 'Normalize & Expand', 'Lowercase, stopwords, RU glossary v1');
     pStage(6.92, 3.08, 2.85, 0.98, '7', 'BM25 + Recency Rank', 'Lexical BM25 x 1.20 Fall 2027 weight');
     pStage(10.17, 3.08, 2.61, 0.98, '8', 'Top-3 Selection', 'Returns top-k (k=3) chunks + scores');
-    pStage(0.55, 4.46, 3.9, 0.96, '11', 'Evidence & Citation Display', 'Raw chunks, scores, metadata (Workbench)', C.tealSoft, C.teal);
-    pStage(4.86, 4.46, 3.7, 0.96, '10', 'Pass OR Calibrated Refusal', 'Supported pass or refuse + office handoff', C.tealSoft, C.teal);
+    pStage(0.55, 4.46, 3.9, 0.96, '11', 'Evidence & Metadata Display', 'Raw chunks, scores, metadata (Workbench)', C.tealSoft, C.teal);
+    pStage(4.86, 4.46, 3.7, 0.96, '10', 'Pass OR Rule-Based Refusal', 'Supported pass or refuse + office handoff', C.tealSoft, C.teal);
     pStage(8.96, 4.46, 3.82, 0.96, '9', 'Coverage & Type Gate (v1)', 'IDF cov >= 0.35 + regex amount/date check', C.accentSoft, C.accent);
     // Connectors
     [3.42, 6.57, 9.82].forEach((ax) => {
@@ -1504,7 +1504,7 @@ function buildPdf(outPath: string) {
     pdfBox(0.55, 2.58, 5.95, 2.58, C.white, C.teal);
     doc.fillColor(hex(C.teal)).font('Helvetica-Bold').fontSize(9.8).text('IN SCOPE (NUTECH UG Admissions)', PT(0.8), PT(2.74));
     doc.fillColor(hex(C.body)).font('Helvetica').fontSize(8.8).text(
-      '• Official public NUTECH UG admissions docs (30 Dec 2026).\n• English and Roman Urdu / code-mixed questions.\n• Fees, eligibility, merit, NUET dates, scholarships, docs & refunds.\n• Table-aware chunking, citations, conflict disclosure & refusal.\n• Reproducible benchmark (n=20 pilot → 50–100 held-out).',
+      '• Official public NUTECH UG admissions docs (30 Dec 2026).\n• English and Roman Urdu / code-mixed questions.\n• Fees, eligibility, merit, NUET dates, scholarships, docs & refunds.\n• Structure-aware chunking, source metadata, conflict disclosure & evidence-based refusal.\n• Reproducible benchmark (n=20 pilot → 50–100 held-out).',
       PT(0.8), PT(3.1), { width: PT(5.4), lineGap: 4.5 },
     );
     pdfBox(6.83, 2.58, 5.95, 2.58, C.white, C.rose);
@@ -1522,7 +1522,7 @@ function buildPdf(outPath: string) {
 
     // Page 9 — Methodology & Pilot Results
     doc.addPage();
-    pdfHeader('Methodology & Validation', 'Development Methodology and Validation', 9, 'Reconciled preliminary retrieval-only pilot results (no LLM) + planned held-out benchmark metrics');
+    pdfHeader('Methodology & Validation', 'Development Methodology and Validation', 9, 'Preliminary retrieval-only pilot results (no LLM) + planned held-out benchmark metrics');
     ['1. Reqs', '2. Corpus', '3. Extract', '4. Chunk', '5. Retrieve', '6. Abstain', '7. Proto', '8. Eval', '9. Gen & UI*'].forEach((lbl, i) => {
       const x = 0.55 + i * 1.365;
       const pl = i === 8;
@@ -1551,7 +1551,7 @@ function buildPdf(outPath: string) {
       });
     });
     doc.fillColor(hex(C.body)).font('Helvetica').fontSize(7.6).text(
-      '* Reconciled directly from eval_results.json: 14/16 non-Roman-Urdu English + 2/2 Roman Urdu = 16/18 total answerable Support@1. Missed at rank-1: E2 and DOC1 (both retrieved in top-3).',
+      '* Breakdown: 14/16 non-Roman-Urdu English + 2/2 Roman Urdu = 16/18 answerable Support@1. Rank-1 misses: E2, DOC1 (both retrieved in top-3).',
       PT(0.78), PT(5.22), { width: PT(6.3) },
     );
     pdfBox(7.55, 2.26, 5.23, 3.6);
@@ -1607,7 +1607,7 @@ function buildPdf(outPath: string) {
 
     // Page 11 — Resources, Risks, Team & Deliverables
     doc.addPage();
-    pdfHeader('Execution Plan', 'Resources, Risks, Team Roles and Deliverables', 11, 'Responsibilities per SRS v1.0 (31 Dec 2026) • Risk mitigations drawn from Risks_and_Mitigations.md');
+    pdfHeader('Execution Plan', 'Resources, Risks, Team Roles and Deliverables', 11, 'Responsibilities per SRS v1.1 (1 Jan 2027) • Risk mitigations drawn from Risks_and_Mitigations.md');
     pdfBox(0.55, 1.48, 3.85, 2.38);
     doc.fillColor(hex(C.navy)).font('Helvetica-Bold').fontSize(10.2).text('Resources & Stack', PT(0.78), PT(1.64));
     doc.fillColor(hex(C.body)).font('Helvetica').fontSize(8.1).text(
@@ -1632,9 +1632,9 @@ function buildPdf(outPath: string) {
       });
     });
     pdfBox(0.55, 4.08, 7.65, 2.66);
-    doc.fillColor(hex(C.navy)).font('Helvetica-Bold').fontSize(10.2).text('Team Responsibilities  (Proposed per SRS v1.0)', PT(0.78), PT(4.24));
+    doc.fillColor(hex(C.navy)).font('Helvetica-Bold').fontSize(10.2).text('Team Responsibilities  (Proposed per SRS v1.1)', PT(0.78), PT(4.24));
     [
-      ['Muhammad Zaheer', 'F23605043', 'Data ingestion, official documents, corpus versioning & table-aware chunking.'],
+      ['Muhammad Zaheer', 'F23605043', 'Data ingestion, official documents, corpus versioning & structure-aware chunking.'],
       ['Muhammad Moazzan', 'F23605016', 'Retrieval ranking, Roman Urdu expansion & reproducible evaluation.'],
       ['Abdullah Iftikhar', 'F23605042', 'Abstention gate, grounded answer layer, web UI & demo.'],
     ].forEach(([n, reg, role], i) => {

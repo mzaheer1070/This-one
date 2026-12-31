@@ -236,7 +236,7 @@ export default function App() {
               NUTECH Admissions QA — Retrieval Evaluation Workbench
             </h1>
             <p className="text-sm text-blue-100 mt-1">
-              Naive flat-chunk BM25 baseline vs. Table-aware prototype v1 (English &amp; Roman Urdu)
+                    Naive flat-chunk BM25 baseline vs. Structure-aware prototype v1 (English &amp; Roman Urdu)
             </p>
           </div>
           {evalData && (
@@ -250,7 +250,7 @@ export default function App() {
                 <span className="font-semibold">{evalData.meta.naive_chunks}</span>
               </div>
               <div className="bg-white/10 border border-white/20 rounded px-3 py-1.5">
-                <span className="text-blue-200">Table-aware chunks:</span>{' '}
+                      <span className="text-blue-200">Structure-aware chunks:</span>{' '}
                 <span className="font-semibold">{evalData.meta.clean_chunks}</span>
               </div>
             </div>
@@ -277,7 +277,7 @@ export default function App() {
           <nav className="flex flex-wrap gap-1.5">
             {[
               { id: 'inspector' as TabKey, label: 'Live Retrieval Inspector', icon: Search },
-              { id: 'benchmark' as TabKey, label: '20-Question Benchmark', icon: BarChart3 },
+            { id: 'benchmark' as TabKey, label: '20-Question Pilot (in-sample)', icon: BarChart3 },
               { id: 'conflicts' as TabKey, label: 'Source Conflicts & Corpus', icon: Scale },
             ].map((item) => {
               const Icon = item.icon;
@@ -474,7 +474,7 @@ export default function App() {
                   <section className="bg-white rounded-lg border border-[#1F4E79]/30 overflow-hidden shadow-xs">
                     <div className="bg-[#1F4E79]/5 border-b border-[#1F4E79]/20 px-5 py-3.5 flex items-center justify-between gap-2">
                       <div>
-                        <h3 className="text-sm font-semibold text-[#1F4E79]">Table-Aware Prototype v1</h3>
+                      <h3 className="text-sm font-semibold text-[#1F4E79]">Structure-Aware Prototype v1</h3>
                         <p className="text-xs text-slate-600">
                           Section + row chunks · Roman Urdu glossary · Fall 2027 weight {recencyWeight.toFixed(2)}×
                         </p>
@@ -515,7 +515,7 @@ export default function App() {
 
                       {queryResult.proto.abstained && (
                         <div className="rounded-md border border-rose-200 bg-rose-50 p-3 text-xs text-rose-900">
-                          <strong>Calibrated Refusal:</strong> {queryResult.proto.abstention_reason} Recommended action:
+                      <strong>Rule-based Refusal (v1):</strong> {queryResult.proto.abstention_reason} Recommended action:
                           hand off to the NUTECH Admissions Office rather than returning unsupported evidence.
                         </div>
                       )}
