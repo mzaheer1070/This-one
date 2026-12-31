@@ -1,0 +1,2185 @@
+===== FILE: AdmissionsQA_Research_Gap_and_Plan.md =====
+
+# Admissions QA — Research Gap, Related Work & Plan
+
+Date: 31 Dec 2026 · Prepared from the workspace folder `AdmissionsQA/` and literature search.
+
+> **Update (31 Dec 2026):** Publisher-checked metadata and the expanded related-work table are in `Related_Work_Verified.md`. The finalized University Information Assistant deck now uses that verified set on slide 5 and on backup slides 13–14, including the closest new work: URAG (2025), Can Tho parent–child chunking (2026), CUIConnect (2026), and temporal/abstention work. The gap claim remains qualified as "to our knowledge / our review found no public benchmark". Can Tho 2026 is the closest table-chunking work and must be cited explicitly.
+
+---
+
+## 1. Honest verdict on the idea
+
+**Good FYP, weak novelty as a "chatbot".**
+
+- Real local problem: NUTECH admissions queries are repetitive, scattered across PDFs/pages, asked in English and Roman Urdu, and official pages conflict (2025 vs Fall 2027 fee values).
+- You already have 9 official documents, a working retrieval prototype, a 20-question pilot and discovered real fee conflicts. That is a strong starting point.
+- But **admissions RAG is already published and commercialized** (see section 3). If the project is pitched as "we built a chatbot for admissions", the panel can fairly say it already exists.
+
+**Therefore the FYP's contribution must be narrow, measured and reproducible**: a domain benchmark + ablation study of four specific failure modes on NUTECH admissions documents. That is a legitimate bachelor's-level applied-research contribution.
+
+---
+
+## 2. What is already out there (academic)
+
+| Work | What it does | What it does NOT cover (your opening) |
+|---|---|---|
+| Simiuc & Alexandrescu (ICSTCC 2026) — [IEEE](https://ieeexplore.ieee.org/document/11800974) | Hybrid RAG + adaptive "LLM roulette" for university admissions; reports a RAGAS-based evaluation (specific numbers not independently verified; paywalled full text) | No Roman Urdu, no table-heavy fee-sum evaluation, no version-conflict arbitration, no abstention metrics |
+| Marcel (EMNLP 2025 demo) — [ACL Anthology](https://aclanthology.org/2025.emnlp-demos.13/) | Lightweight open-source RAG agent for prospective students; FAQ retriever that beats dense/hybrid baselines | English university resources; no Roman Urdu, tables, conflicts, handoff |
+| Systematic review of RAG assistants for higher-ed information services — [Zenodo](https://zenodo.org/records/23659588) | Reviews metrics/evidence; notes that policies, fees and deadlines change annually and international students ask in several languages | A review, not a bilingual table/conflict benchmark for Pakistani administrative documents |
+| Swacha & Gracel (2025); Brown et al. (2025); Yu et al. (2024) | Reviews of RAG in education / RAG techniques & metrics / RAG evaluation | Surveys; do not supply your domain benchmark |
+| CUIConnect — [IEEE](https://ieeexplore.ieee.org/abstract/document/11433143) | Bilingual English/Urdu university chatbot | Intent/rule-style, no grounded RAG over tables, no citations/conflicts |
+| UET Lahore Roman Urdu administrative chatbot — [Wiley](https://onlinelibrary.wiley.com/doi/10.1155/acis/4728280) | Sentence-level encoder-decoder chatbot in Roman Urdu for a Pakistani university | Older seq2seq approach; no retrieval grounding, citations, table/version handling |
+| Fine-tuned + RAG admission responses — [arXiv 2601.04206](https://arxiv.org/abs/2601.04206) | Fine-tuning + RAG for admission inquiries | Single language; no conflict/abstention benchmark |
+| Van et al. (2025) | LLM+RAG pre-admission counselling compared with human counsellors (BERTScore) | Not Roman Urdu; not table/version focused |
+
+## 3. What is already out there (commercial)
+
+| Product | What it is | Why you are not competing |
+|---|---|---|
+| Ivy.ai — [profile](https://www.crunchbase.com/organization/ivy-ai) | Campus-wide conversational AI, 700+ deployments, extracts facts from web content, multichannel | English/enterprise, closed, sales-led pricing |
+| Mainstay (formerly AdmitHub) — [comparison](https://www.fullfabric.com/articles/best-ai-software-admissions-teams) | SMS/chat outreach (Pounce at Georgia State), RCT evidence of enrolment gains | Closed platform; not a Pakistani Roman Urdu table/conflict QA benchmark |
+| Ocelot/Gravyty, Element451 — [2026 roundup](https://dbotmaker.io/best/best-higher-education-chatbots) | Conversational AI + CRM, agentic workflows | Closed, English-centric, enterprise pricing |
+
+**Market lesson:** the product category exists and is validated. Your project cannot win on "cheap chatbot". It can win on **measured reliability in a setting the existing products/papers do not evaluate** — bilingual Roman Urdu, official Pakistani administrative tables, and version conflicts.
+
+---
+
+## 4. The defensible research gap
+
+> Although retrieval-augmented generation, table-aware retrieval, multilingual retrieval, temporal/version-aware retrieval and abstention have each been studied separately, our literature review found **no public, reproducible evaluation of a grounded university-admissions QA system that jointly addresses four failure modes in one pipeline**: (i) table-heavy official administrative documents with multi-row numeric questions; (ii) English/Roman Urdu code-mixed queries; (iii) conflicting versions of official notices that require arbitration and disclosure; and (iv) calibrated refusal with human-office handoff. Existing admissions-RAG papers report aggregate RAGAS/BERTScore scores on single-language localized datasets; existing temporal-RAG work targets evolving regulation-heavy documents rather than university fee/merit notices. This project contributes an open **benchmark and ablation-based evaluation** of these failure modes on NUTECH admissions documents.
+
+Use "our review found no public benchmark" — never "nobody has ever done this". Update the claim after your own literature review.
+
+## 5. Research questions
+
+- **RQ1 (tables):** How much does table-aware chunking with row/column metadata improve exact numerical answer correctness and citation faithfulness versus fixed-size chunking on fee/merit/NUET questions?
+- **RQ2 (language):** How does Roman Urdu normalization plus hybrid (BM25 + multilingual dense) retrieval affect retrieval and answer accuracy relative to English queries with the same intent?
+- **RQ3 (versions):** How accurately can version-aware retrieval detect conflicting values across official notices and prefer the current effective version while disclosing the conflict?
+- **RQ4 (abstention):** How does calibrated abstention + office handoff affect false-answer rate versus answer coverage on unanswerable or ambiguous queries?
+
+## 6. Contributions you can claim
+
+1. A bilingual (English + Roman Urdu) admissions-QA benchmark of 50–100 verified queries with categories, dual annotation, document snapshots and a held-out test split.
+2. An end-to-end grounded QA pipeline: table-aware parsing → hybrid retrieval → version/conflict gate → grounded answer with citations → calibrated refusal/handoff.
+3. An ablation study: Naive flat-chunk BM25 → +Table-aware → +Roman Urdu/hybrid → +Conflict gate → +Abstention, with error analysis.
+4. The live NUTECH fee-conflict case study (Fall 2027 vs 2025/prospectus) as motivating evidence.
+
+**Do NOT claim** as novelty: RAG itself, BM25/dense retrieval, LLM prompting, UI, or "first admissions chatbot".
+
+---
+
+## 7. What to do next (ordered plan)
+
+### Phase 0 — this week
+1. Reconcile `out/summary_numbers.json` vs `out/eval_results.json` (they report different supported-at-1 counts: 16 vs 14 for the prototype). Pick one metric definition, fix the script, rerun once.
+2. Read the systematic review (Zenodo), Marcel, Simiuc & Alexandrescu, and the Roman Urdu IR paper. Build a related-work table with a "difference from ours" column.
+3. Lock the research questions and the gap statement above. Write them into the proposal.
+4. Confirm with the supervisor: title, scope, official-document permission, and an admissions-office contact for the handoff feature.
+
+### Phase 1 — weeks 2–4 (benchmark v1)
+5. Interview 10–15 applicants/students (consent, anonymized) and expand the question set to 50–100 verified queries. Targets: ≥25% Roman Urdu, ≥10% unanswerable/ambiguous, several conflict questions, multi-row fee sums, dates, eligibility, merit, scholarships, documents, refunds.
+6. Two annotators write gold answers; split dev/test; **never tune on the test split** (your current pilot violates this).
+7. Implement the end-to-end generator: strict evidence-only prompt returning JSON `{answer, citations[{doc, section/page, effective_date}], conflict_flag, conflict_explanation, confidence, abstain, handoff_office}`.
+8. Evaluate real answers, not just retrieved chunks: exact numeric/table accuracy, citation faithfulness, conflict detection + correct-version choice, abstention precision/recall, English vs Roman Urdu breakdown, latency/cost.
+
+### Phase 2 — months 2–6
+9. Run the five-configuration ablation on the held-out set; report gains per failure mode.
+10. Error analysis: where the system fails (stale versions, spelling variants, cross-row sums, missing evidence) and fix the highest-impact issue each iteration.
+11. Calibrate the abstention threshold on a development set only; report the coverage-vs-safety trade-off curve.
+
+### Phase 3 — months 6–8
+12. Optional extension only if time: official office/room directory and 8-semester roadmap (static data). No login, no Odoo, no live merit status.
+13. Thesis, reproducibility package (code, snapshots, prompts, seeds, logs), live demo.
+
+**Team roles (as agreed):** Muhammad Zaheer — data & documents; Muhammad Moazzan — retrieval & evaluation; Abdullah Iftikhar — generation, UI & demo.
+
+---
+
+## 8. Important things and guidelines
+
+1. **Framing:** call it *grounded admissions QA*, never "chatbot", on the title slide and in the thesis.
+2. **Honesty about current results:** the 20-question pilot is retrieval-only, hand-written, tuned on the same set, with only 2 Roman Urdu questions. Do not report 18/20 as system accuracy.
+3. **Version conflicts are a feature:** show both values with effective dates (e.g., application fee PKR 5,000 Fall 2027 vs PKR 3,000 2025/prospectus) and let the system disclose the conflict — do not silently pick one.
+4. **Data governance:** dated snapshots of every source; official permission where possible; no applicant personal data; anonymized query logs; never store passwords.
+5. **Security (future only):** if student login is ever added — official SSO, read-only APIs, RBAC, per-user data isolation, rate limiting, audit logs, and strict separation of instructions from retrieved data. Not part of this FYP.
+6. **Benchmark hygiene:** held-out test set, two annotators, fixed metric definitions, seeds/pinned model versions, multiple runs, and a reproducible evaluation script.
+7. **Scope guardrails:** no live merit-list tracking, no parking/blood-bank modules, no WhatsApp bot, no Odoo/ERP, no training of a foundation model. List these as future work.
+8. **Cite before you claim:** verify every paper in your related-work table; 2026 arXiv IDs and claims (e.g., "94–98% FP reduction") must be checked against the actual paper before quoting.
+9. **Evidence cadence:** keep weekly logs (query added, metric changed, why) so the final report writes itself.
+10. **Supervisor:** agree the frozen scope and the Phase-1 benchmark plan in writing/email before expanding anything.
+
+---
+
+## 9. Fact-check and claim corrections (31 Dec 2026)
+
+Publisher/index checks added in `Related_Work_Verified.md` force these wording corrections before presenting:
+
+- **Runtime conflict flags are not implemented yet.** The prototype has a recency prior that prefers Fall 2027; the conflicts were discovered manually during corpus analysis. Say: "We discovered real conflicts in NUTECH's live sources; the conflict-flagging answer layer is the next milestone." Do not say the system "catches" or "outputs" conflict flags.
+- **5/20 vs 18/20 is a retrieval-only score, not end-to-end answer accuracy.** No LLM generation is involved; the 20 questions are hand-written; the prototype was tuned on that same small set. Always state all four caveats: preliminary, retrieval-only, hand-written small test set, tuned in-sample.
+- **No arbitrary "100% conflict detection" target.** Replace it with recall on seeded conflicts and report honestly; use the abstention vocabulary from UAEval4RAG / CiteGuard-RAG where possible (true refusal rate, false refusal rate, false answer rate, unanswered ratio, acceptable ratio).
+- **NUTECH conflicts confirmed from scraped files (30 Dec 2026):** attested photocopies 3 (admissions page) vs 4 (Prospectus 2026 p.63); Engineering eligibility 50% + 60% (web) vs 60% + 60% (Prospectus p.62); fees 35,000 vs 30,000 admission, 160,000 vs 148,600 semester, 20,000 vs 25,000 security (Prospectus).
+- **Financial Report Chunking (Jimeno Yepes et al., 2024, arXiv:2402.05131):** evaluated on FinanceBench only (80 docs, 141 questions); TAT-QA is related work only, not evaluated. It chunks by structural element types (tables use caption prefix), not "row/header duplication".
+- **Sufficient Context (Joren et al., ICLR 2025, arXiv:2411.06037):** use the abstract wording: stronger models "often output incorrect answers instead of abstaining when the context is not sufficient." Do not say "adding RAG reduces abstention".
+- **UAEval4RAG (Peng, Choubey, Xiong & Wu, ACL 2025 Long, arXiv:2412.12300):** the metric names are **unanswered ratio** and **acceptable ratio**; it defines six unanswerable-query categories. Do not say "acceptable rejection ratio".
+- **ERATTA (Roychowdhury et al., IEEE BigData 2024, arXiv:2405.03963):** enterprise tables-to-answers, multi-LLM routing and hallucination scoring; not admissions or bilingual. Method-context only.
+- **Butt, Varanasi & Neumann (2025):** say "Roman Urdu IR is under-resourced and baselines lag", not "lexical baselines fail sharply".
+- **Two TableRAG papers:** always cite full title/year — *TableRAG: Million-Token Table Understanding* (NeurIPS 2024) vs *TableRAG: A Retrieval Augmented Generation Framework for Heterogeneous Document Reasoning* (arXiv 2025).
+
+**Use this corrected one-line defence answer:**
+
+> "We are not claiming to invent RAG or BM25. We are addressing a measurable reliability gap in conflicting, table-heavy, English + Roman Urdu university documents. On our preliminary retrieval-only, 20-question pilot, a naive flat-chunk baseline gets 5/20 while our table-aware prototype gets 18/20 — and we discovered real fee, document and eligibility conflicts across NUTECH's own live pages. Conflict-flagging and citation-grounded answers are the next milestone we will evaluate on a held-out real-question benchmark."
+
+---
+
+## 10. Key references
+
+- Simiuc, A., & Alexandrescu, A. (2026). *Hybrid RAG-Based Conversational Assistant with Adaptive LLM Roulette for University Admissions*. ICSTCC 2026. [IEEE](https://ieeexplore.ieee.org/document/11800974)
+- Trienes, J., et al. (2025). *Marcel: A Lightweight and Open-Source Conversational Agent for University Student Support*. EMNLP 2025 System Demonstrations. [ACL Anthology](https://aclanthology.org/2025.emnlp-demos.13/)
+- Dey et al. (2026). *Evaluating Retrieval-Augmented Generation Assistants for Higher-Education Information Services: A Systematic Review*. [Zenodo](https://zenodo.org/records/23659588)
+- Butt, M. U. T., Varanasi, S., & Neumann, G. (2025). *Roman Urdu as a Low-Resource Language: Building the First IR Dataset and Baseline*. LowResNLP 2025. [ACL Anthology](https://aclanthology.org/2025.lowresnlp-1.9/)
+- Zhu, F., et al. (2021). *TAT-QA*. ACL 2021. [ACL Anthology](https://aclanthology.org/2021.acl-long.254/)
+- *TableRAG: Million-Token Table Understanding*. NeurIPS 2024. [Proceedings](https://proceedings.neurips.cc/paper_files/paper/2024/hash/88dd7aa6979e352fda7c4952ca8eac59-Abstract.html)
+- *TableRAG: A RAG Framework for Heterogeneous Document Reasoning* (2025). [arXiv](https://arxiv.org/abs/2506.10380)
+- Zhang, X., et al. (2023). *MIRACL*. TACL. [ACL Anthology](https://aclanthology.org/2023.tacl-1.63/)
+- Xu, R., et al. (2024). *Knowledge Conflicts for LLMs: A Survey*. EMNLP 2024. [ACL Anthology](https://aclanthology.org/2024.emnlp-main.486/)
+- *T-GRAG* (2025). [arXiv](https://arxiv.org/abs/2508.01680)
+- *TimelyRAG* (2026). [ACL Anthology](https://aclanthology.org/2026.findings-emnlp.398/)
+- *Lifecycle Faithfulness for Grounded RAG / Vera-Life* (2026). [ACL Anthology](https://aclanthology.org/2026.groundlm-1.18/)
+- Es, S., et al. (2023). *RAGAS*. [arXiv](https://arxiv.org/abs/2309.15217)
+- Bohnet, B., et al. (2022). *Attributed QA*. [arXiv](https://arxiv.org/abs/2212.08037)
+- Market context: [9 Best Higher Education Chatbots](https://dbotmaker.io/best/best-higher-education-chatbots) · [Mainstay/Admissions AI comparison](https://www.fullfabric.com/articles/best-ai-software-admissions-teams) · [CUIConnect (IEEE)](https://ieeexplore.ieee.org/abstract/document/11433143) · [UET Roman Urdu chatbot (Wiley)](https://onlinelibrary.wiley.com/doi/10.1155/acis/4728280)
+
+
+===== FILE: Defence_Cheatsheet.md =====
+
+# Admissions QA — defence cheatsheet (prepared 30 Dec 2026, evening)
+
+**Title on deck:** *University Information Assistant: A Multilingual, Citation-Grounded Assistant for Admissions and Campus Queries* (admissions QA is the core)
+
+**Supervisor:** Ma'am Amna Ikram · BS Computer Science · Section CS23A
+
+---
+
+## 1. One-sentence pitch (memorise)
+
+> "We are not building another PDF chatbot. We are building and measuring a reliable question-answering pipeline over NUTECH's own admission documents that keeps fee tables intact, cites the source and its date, is designed to flag numbers that disagree between official pages, understands Roman Urdu questions, and refuses when the documents do not contain the answer."
+
+## 2. The problem in one breath
+
+- Students ask the same admission questions every season, in English and Roman Urdu ("admission fee kitni hai?").
+- A wrong fee or deadline can cost an applicant their place — so a model answering from memory is dangerous.
+- Live NUTECH sources genuinely disagree (scraped 30 Dec 2026):
+  - Fee items differ across the **Fall 2027 admissions page**, the **Fee Structure page (UG Fee Structure 2025)** and **Prospectus 2026 (PDF p.67)**.
+  - Required attested photocopies: **three** (admissions page) vs **four** (Prospectus 2026 p.63).
+  - Engineering eligibility: web page says **SSC 50% + HSSC 60%**; Prospectus p.62 shows **60% + 60%** and p.64 says <60% SSC is ineligible for any UG programme (50% for technology).
+- A naive flat-chunk retrieval baseline scores **5/20** in a preliminary retrieval-only test (no LLM; 20 hand-written questions; prototype tuned on the same small set).
+
+## 3. Preliminary numbers (retrieval-only, no LLM — say this every time)
+
+| Metric | Naive flat-chunk baseline | Table-aware prototype v1 |
+|---|---:|---:|
+| Evidence in top-1 chunk (answerable, n=18) | **5/18 (28%)** | **16/18 (89%)** |
+| Evidence in top-3 chunks (answerable, n=18) | 9/18 (50%) | **18/18 (100%)** |
+| Correct refusals (unanswerable, n=2) | 0/2 | **2/2** |
+| Supported/refused correctly — retrieval-only score (n=20) | **5/20 (25%)** | **18/20 (90%)** |
+
+Test set: 20 hand-written questions (30 Dec 2026) — 18 answerable (English 16 + Roman Urdu 2) + 2 unanswerable traps (hostel fee, Rawalpindi bus service). Categories: fee tables 4, dates 3, eligibility 2, merit 2, scholarship 1, documents 1, refund 2, programme 1, Roman Urdu 2.
+
+**Honest caveats (say them before the panel does):**
+- Retrieval-only proxy: no LLM in either system; "supported" = the reference evidence is present in the retrieved chunk(s).
+- Test set is small and hand-written by us; reference answers taken from the live pages.
+- Prototype stopword list, glossary, recency weight, and abstention rule were tuned while looking at this same test set → 18/20 is optimistic, not a generalisation claim.
+- Next step: collect real applicant questions (with admissions office permission, anonymised) and run a held-out evaluation.
+
+## 4. What is new / what is not claimed
+
+**Not claimed as innovation:** scraping pages, BM25, chunking, RAG itself, or a chat UI.
+
+**Claimed contribution:** a reliability-focused pipeline for low-resource administrative document QA:
+1. **Table-aware chunking** — section + one chunk per fee/date/eligibility/refund row with document, page/section and date metadata.
+2. **Recency prior + planned conflict-aware grounding** — current prototype prefers the newest dated source (Fall 2027 page); runtime conflict flagging (showing both values and their effective dates) is the next milestone and is **not yet implemented**.
+3. **English + Roman Urdu retrieval** — small domain glossary / query expansion, evaluated separately.
+4. **Calibrated abstention** — idf-weighted query-coverage + answer-type check (fee question needs an amount; date question needs a date) → refuse and hand off to the admissions office.
+5. **An evaluation protocol** for this document genre (support@1/@3, citation, correct refusal, conflict probes).
+
+## 5. 60-second opening for the supervisor / panel
+
+"Sir/Ma'am, after the panel's feedback we narrowed the project to a reliability question on documents every applicant and every panel member knows — NUTECH's admission pages and prospectus. We scraped the live admissions page, fee page, refund page and the 159-page Prospectus 2026. The first thing we found is that the official sources disagree: the Fall 2027 page lists the admission fee as 35,000 and the semester fee as 160,000, while the 2025 fee page and the prospectus list 30,000 and 148,600. So a chatbot answering from memory is not just unhelpful, it is dangerous. We built a 20-question test set in English and Roman Urdu including two questions the documents cannot answer. A naive flat-chunk retrieval baseline gets 5/20 in this preliminary retrieval-only evaluation. Our table-aware prototype gets 18/20 — it keeps fee tables intact, uses a recency prior for the newest dated page, and refuses the unanswerable questions. These are retrieval-only numbers on our own small hand-written test set, and the prototype was tuned on that same set, so they are optimistic, not end-to-end answer accuracy. Conflict flagging is not yet implemented — we manually discovered the conflicts; the next milestones are a citation-grounded answer layer, runtime conflict flags, and a held-out test set of real applicant questions collected with the admissions office's permission."
+
+## 6. Likely questions and answers
+
+**Q: Isn't this just a chatbot / RAG project like every batch builds?**
+We deliberately do not call it a chatbot and do not claim RAG as new. The project measures where ordinary RAG fails on these documents — tables split by fixed chunking, stale fee versions, Roman Urdu queries, unanswerable questions — and contributes table-aware, date-aware grounding with calibrated refusal. Our preliminary retrieval-only test shows the failure concretely: 5/20 vs 18/20.
+
+**Q: Isn't table QA / abstention / multilingual retrieval already researched?**
+Yes, each component exists in the literature (we will cite table QA, selective prediction/abstention, and cross-lingual retrieval work in the literature review). Our angle is the combination on English/Roman Urdu university admission documents that conflict across versions, with an evaluation protocol for that genre. We do not claim to invent BM25, chunking or abstention.
+
+**Q: Where does the data come from? Any privacy issue?**
+Public official NUTECH pages and the public Prospectus 2026 PDF, scraped 30 Dec 2026. No applicant data. The test questions are written by us. Later, real applicant questions will be collected only with admissions-office permission and anonymised (no names or phone numbers).
+
+**Q: What is a "correct answer" without an LLM?**
+For this preliminary evaluation, "supported" means the retrieved top-1 (or top-3) chunks contain the reference values we checked against the documents. That isolates retrieval and evidence grounding. The planned answer layer will generate only from those retrieved chunks and must cite them; we will then measure answer correctness and citation accuracy separately.
+
+**Q: Why 18/20 — is that not suspiciously high?**
+It is a small hand-written set and the prototype's rules were tuned on it, so we present it as preliminary and optimistic. The meaningful signal is the gap against the naive baseline (5/20) and the per-category failures: naive fails fee tables, dates, merit, scholarship, refunds and Roman Urdu. The next milestone is a held-out set of real questions.
+
+**Q: What does "conflict flagging" mean in practice?**
+This is the planned behaviour, not something the current retrieval prototype outputs yet. When two official sources disagree, the answer should say so with both citations, e.g. "Fall 2027 admissions page: PKR 35,000 (current); the 2025 fee page and Prospectus 2026 list PKR 30,000" and advise confirming with the admissions office. The current prototype's recency prior prefers the Fall 2027 page; the runtime conflict flag is the next milestone.
+
+**Q: What is still left to build?**
+(a) the citation-grounded answer layer (extractive first; an LLM constrained to the retrieved evidence later), (b) conflict-aware answer templates, (c) real-question held-out evaluation with admissions staff reference answers, (d) a simple web UI with feedback, (e) final report and demo.
+
+**Q: Why no hardware? The group originally wanted hardware.**
+The panel asked for innovation; hardware made the scope electrical-engineering-heavy and added demo risk. This is a software/AI project that fits BS Computer Science and costs nothing: public documents and Python.
+
+**Q: What about the member change?**
+Be transparent: Shoaib Khan left the group; three members remain: Mohamad Zaheer, Muhammad Mozan and Abdullah Iftikhar. Roles: Mohamad Zaheer - data, documents & table-aware chunking; Muhammad Mozan - retrieval, Roman Urdu & evaluation; Abdullah Iftikhar - generation, UI & demo. (Confirm the three roll numbers before presenting — see section 8.)
+
+**Q: Ma'am Kainat suggested room/office referral, the 8-semester roadmap and orientation guidance. Why are they not in the core?**
+They are good extensions that fit the same pipeline, not separate products. Core stays admissions QA; the refusal/hand-off already points to the admissions office. Room/office referral, the 8-semester roadmap and orientation guidance are listed as future extensions pending data and supervisor approval — we will not let them dilute the core evaluation.
+
+**Q: What will you show at the final defence?**
+A working system answering real applicant questions in English and Roman Urdu with citations, dates, conflict flags and refusals; a held-out evaluation table; an error analysis; a live demo using the Fall 2027 NUTECH documents.
+
+## 7. Files and how to reproduce
+
+Everything is in `C:\.Z\Semester\Semester 7\FYP\AdmissionsQA\` (plus the deck in the FYP folder):
+
+- `data/raw/` — 8 NUTECH pages + `prospectus_2026.pdf` (159 pages, 47 MB), downloaded 30 Dec 2026.
+- `data/extracted/` — text extracted for indexing.
+- `eval/questions.json` — the 20-question test set with reference answers and expected evidence.
+- `run_eval.py` — builds naive chunks, table-aware chunks (section + row chunks), BM25, runs both systems, writes `out/eval_results.json` / `.csv`.
+- `make_report.py` — writes `out/failure_table.md`, `out/summary_numbers.json`, `out/fig_category_accuracy.png`, `out/fig_overall.png`.
+- `out/failure_table.md` — summary, category table, per-question failures, conflict table.
+- `FYP Defence Presentation - Admissions QA.pptx` / `.pdf` — 12 main slides + 5 backup slides (13–17), built on the official template.
+- `build_admissions_deck.py` — regenerates the deck from the template; edit `ACTIVE_MEMBERS` and re-run.
+
+PowerShell (Python at `%LOCALAPPDATA%\Python\bin\python.exe`):
+```powershell
+$py = "$env:LOCALAPPDATA\Python\bin\python.exe"
+& $py "C:\.Z\Semester\Semester 7\FYP\AdmissionsQA\run_eval.py"
+& $py "C:\.Z\Semester\Semester 7\FYP\AdmissionsQA\make_report.py"
+& $py "C:\.Z\Semester\Semester 7\FYP\build_admissions_deck.py"
+```
+PDF export: open the PPTX in PowerPoint and save as PDF, or use the PowerPoint COM `SaveAs(..., 32)` call as before.
+
+## 8. Before the supervisor meeting (Thursday) / defence (Friday)
+
+1. **Verify the three active members + roll numbers** on slide 1 and slide 11 against `ACTIVE_MEMBERS` in `build_admissions_deck.py` (currently Mohamad Zaheer F23605043, Muhammad Mozan F23605016, Abdullah Iftikhar F23605042; Shoaib Khan left). If any roll number is wrong, edit, re-run the script, re-export the PDF.
+2. **Message to Ma'am (draft):**
+
+   > Assalam-o-Alaikum Ma'am, after the panel's feedback on the first defence we have narrowed our FYP to a new direction and would like your guidance before the second defence.
+   > **Title (draft):** *Admissions QA — Table-Aware, Citation-Grounded Question Answering with Calibrated Abstention for English and Roman Urdu Administrative Documents.*
+   > We scraped NUTECH's official admission pages and the Prospectus 2026 and found that the live sources conflict on fees and required documents. We built a 20-question test set (English + Roman Urdu, including unanswerable questions) and compared a naive flat-chunk retrieval baseline with a table-aware prototype: retrieval-only score 5/20 vs 18/20 (preliminary, no LLM, hand-written own small test set, prototype tuned on it). We have slides and a reproducible script ready.
+   > Also, Shoaib Khan left the group, so we are now a three-member team (Mohamad Zaheer, Muhammad Mozan, Abdullah Iftikhar). Could we meet tomorrow to confirm whether this scope and contribution are acceptable, and whether we may request anonymised applicant questions from the admissions office later? Ma'am Kainat also suggested office/room referral, the 8-semester roadmap and orientation guidance — we see those as future extensions after the core admissions QA evaluation.
+3. **Bring to the meeting:** the revised PDF on the laptop, backup slides 13–17 (charts, conflict table, test set/limitations, failure examples), and the naive failure table.
+4. **Backup plan if Ma'am says another group already took a university RAG/chatbot topic:** the narrowed Cadence direction (adaptive routine-break detection on GeoLife only — no carpool/risk/elderly features) — one sentence only, do not present another deck unless asked.
+
+
+===== FILE: nutech_admissions_qa_doc.md =====
+
+# NUTECH Grounded Admissions QA — FYP Proposal & Defense Document
+
+**Title:** *Table-Aware, Citation-Grounded Question Answering with Temporal Conflict Resolution and Calibrated Abstention for English and Roman Urdu Administrative Documents*  
+**Pilot Domain:** NUTECH University Undergraduate Admissions  
+**University:** NUTECH University, Islamabad — Department of Computer Science (BSCS, 7th Semester, Section CS-23A)  
+**Team Size:** 3 Active Members (`Abdullah Iftikhar`, `[Member 2]`, `[Member 3]`)  
+**Supervisor:** `[Supervisor Name]`  
+**Dataset:** Official NUTECH Prospectus, Fee Schedules, NUET Notices, Merit & Scholarship Policies (English) + 50–100 verified applicant queries (English, Urdu, Roman Urdu)
+
+> [!WARNING]
+> **Critical defense rule:** **Never call this "a chatbot"** on your title slide. Frame it strictly as an **Information Retrieval & Reliability Research Project** solving three concrete, measurable failures of standard RAG: **(1) flattened fee/merit tables, (2) Roman Urdu orthographic variance, and (3) conflicting historical documents + hallucinated dates/fees.**  
+> *(Also verify every date, fee amount, and program count against the latest official NUTECH portal PDFs before presenting.)*
+
+---
+
+## Part 1: 12-Slide Defense Deck Structure
+
+### Slide 1: Title & Team
+* **Title:** Table-Aware, Citation-Grounded Question Answering for English and Roman Urdu with Temporal Conflict Resolution
+* **Subtitle:** Pilot Study on NUTECH Admissions — Final Year Project Title Defence (BSCS, NUTECH University, Islamabad)
+* **Team:** Abdullah Iftikhar (`F23605042`), `[Member 2 + Roll No]`, `[Member 3 + Roll No]`
+* **Supervisor:** `[Supervisor Name]`
+
+### Slide 2: Presentation Roadmap
+1. **The Problem:** Why admissions queries break standard LLMs and naive PDF RAG.
+2. **Our Solution:** Table-aware chunking, Roman Urdu hybrid retrieval, conflict detection, calibrated abstention.
+3. **Execution:** Official NUTECH corpus, 50–100 query benchmark, baseline comparison, 8-month timeline.
+4. **Delivery:** 3-member roles, data governance, deliverables.
+
+### Slide 3: Problem Statement & Motivation
+1. **High-Stakes Repetitive Queries:** Admissions offices and social groups are flooded with fee, merit, and deadline questions—where a single wrong number can cost a student their admission.
+2. **Code-Mixed Roman Urdu:** Real applicants ask *"BS CS ke liye kitne marks chahiye?"* or *"NUET ki last date kya hai?"*—standard English retrievers fail on informal spellings.
+3. **Broken Tables & Conflicting Versions:** Ordinary PDF splitting flattens multi-row fee/merit tables and cannot flag discrepancies between older (e.g., 2025) and newer (e.g., Fall 2027) fee notices.
+* **Core Research Question:** *How can document QA over official university records achieve high retrieval accuracy on fee tables and Roman Urdu queries while refusing to answer when evidence is missing or conflicting?*
+
+### Slide 4: Project Aim & Specific Objectives
+* **Aim:** Build and evaluate a citation-grounded QA engine for official administrative documents across English and Roman Urdu with table-aware retrieval, version conflict flagging, and calibrated abstention.
+1. Parse PDF/web notices with **table-aware extraction** preserving row/column headers and metadata (`year`, `source`, `effective_date`).
+2. Build a **hybrid retriever** (`BM25 + dense multilingual embeddings` with Roman Urdu normalization) and evaluate against naive English-only chunking.
+3. Detect **temporal/version conflicts** across overlapping notices and surface the newest authoritative document while flagging the conflict.
+4. Enforce **calibrated abstention** (refusal + office contact pointer) when retrieval confidence falls below threshold or the topic is absent from official docs.
+5. Evaluate quantitatively on **50–100 verified queries** (English, Roman Urdu, code-mixed, multi-row table, conflict, and unanswerable).
+
+### Slide 5: Existing Solutions & Research Gap
+| Solution | What It Does | Limitation / Gap |
+|---|---|---|
+| **Generic LLMs (ChatGPT / Claude)** | Fluent conversational answers. | No verified local admission context; hallucinates dates, fees, and eligibility rules. |
+| **Naive PDF RAG Chatbots** | Splits PDFs into fixed text chunks + basic vector search. | Flattens fee/merit tables, misses Roman Urdu spelling variance, silently mixes old and new fee notices. |
+| **Static FAQ Pages** | Manual list of English Q&As. | Hard to search across notices, never resolves cross-document conflicts or code-mixed phrasing. |
+
+* **Research Gap:** A measured, citation-first QA benchmark tailored to **Pakistani administrative PDFs** combining **table-aware chunking + Roman Urdu retrieval + temporal conflict detection + calibrated abstention**.
+
+### Slide 6: Proposed Solution & Key Features
+1. **Table-Aware Parsing:** Preserves fee breakdowns, eligibility matrices, and test dates as structured Markdown/JSON records.
+2. **Roman Urdu Cross-Lingual Alignment:** Handles spelling variants (*kitne/kitny/kithy, fee/fees, marks/number*) via normalization + hybrid retrieval.
+3. **Temporal Conflict Flagging:** Detects disagreeing values across document versions and explicitly cites which date takes precedence.
+4. **Calibrated Abstention:** Refuses gracefully instead of guessing when evidence is missing (e.g., undocumented hostel rules).
+5. **Mandatory Inline Citations:** Every factual claim links back to document title, section/page, and effective year.
+6. **Transparent Audit UI:** Side-by-side view showing retrieved chunk, confidence score, and conflict warning.
+
+### Slide 7: System Workflow & High-Level Design
+```text
+Official NUTECH PDFs & Web Notices
+        │
+        ▼
+[1. Table-Aware Parser + Version Metadata]  (Markdown/JSON tables, year, page, source)
+        │
+        ▼
+[2. Hybrid Retriever]  (Roman Urdu Normalizer + BM25 + Multilingual Dense Embeddings)
+        │
+        ▼
+[3. Temporal Conflict Checker & Confidence Gate]
+        ├── Conflicting values? → Flag conflict + prefer newest effective date
+        └── Below threshold?    → Calibrated Refusal (Abstention)
+        │
+        ▼
+[4. Citation-Grounded Answer Generator + Streamlit/React UI]
+```
+
+### Slide 8: Scope, Boundaries & Feasibility
+* **In Scope:** NUTECH undergraduate admissions corpus (programs, eligibility, NUET schedule, fee structure, merit formula, scholarships), English + Roman Urdu queries, conflict flagging, abstention, evaluation benchmark.
+* **Out of Scope:** Live admission portal writes/submissions, WhatsApp Business automation (future work), unverified social media rumors.
+* **Why It Is Feasible:** Official documents are publicly accessible / requestable from the admissions office; lightweight stack runs on free notebooks / standard laptops with zero hardware cost.
+
+### Slide 9: Development Methodology & Evaluation Metrics
+Iterative build: `1. Naive PDF Baseline → 2. Table-Aware Parser → 3. Hybrid Roman Urdu Retriever → 4. Conflict & Abstention Layer → 5. Full Evaluation`.
+
+| Measure | What It Tells Us | Target (vs. Naive RAG Baseline) |
+|---|---|---|
+| **Retrieval Recall@3** | Whether the right table/rule chunk is retrieved | Significant gain on table & Roman Urdu queries |
+| **Numerical / Table Accuracy** | Exact fee/date/formula correctness | Near-zero calculation/lookup errors on test set |
+| **Citation Faithfulness** | Share of claims strictly supported by cited chunk | $\ge 95\%$ verified supported claims |
+| **Abstention Precision / Recall** | Correct refusals on unanswerable queries | $\ge 85\%$ safe refusal rate |
+| **Conflict Recall on Seeded Conflicts** | Conflicting legacy vs. current values flagged | Report recall on seeded version conflicts (no arbitrary 100% target) |
+
+### Slide 10: Proposed Timeline & Milestones (8 Months)
+* **Month 1–2:** Corpus collection (official NUTECH docs), literature review, 50–100 query annotation rubric & naive baseline failure audit.
+* **Month 3–4:** Table-aware PDF parser, metadata schema, hybrid BM25 + multilingual embedding retriever.
+* **Month 5–6:** Temporal conflict detector, calibrated abstention threshold tuning, citation-grounded UI.
+* **Month 7:** Full ablation study (*Naive RAG vs. Table-Aware vs. Hybrid+Conflict+Abstention*) + human verification.
+* **Month 8:** Report writing, error analysis, optional admissions-office demo, final defense.
+
+### Slide 11: Resources, Risks, Team Roles & Deliverables
+* **Resources:** Python 3.11, PyMuPDF / pdfplumber (table extraction), `rank_bm25`, `sentence-transformers` (multilingual embeddings), Chroma/FAISS, LLM API (strictly grounded prompt), Streamlit/React.
+* **Risks & Mitigation:**
+  * *Outdated / conflicting official PDFs:* Explicitly version-tag every file with `effective_date` and treat conflict resolution as a core tested feature.
+  * *Wrong fee/date hallucination:* Never answer without retrieved chunk + confidence gate; always display source citation and disclaimer.
+  * *Label bias:* Have two annotators cross-check expected answers on the test set.
+* **Team Roles (3 Members):**
+  * **Abdullah Iftikhar:** Corpus collection, table-aware PDF parsing, metadata versioning & conflict checker.
+  * **[Member 2]:** Roman Urdu normalization, hybrid retriever (BM25 + dense embeddings) & evaluation benchmark.
+  * **[Member 3]:** Citation-grounded generation, calibrated abstention logic, ablation experiments & web UI.
+* **Deliverables:** Verified English/Roman Urdu QA evaluation set, working grounded QA web app, ablation results comparing naive vs. proposed pipeline, final thesis & demo.
+
+### Slide 12: Thank You
+* *Questions are welcome.*
+
+---
+
+## Part 2: Core Evaluation Test Set (Starter Cases — Expand to 50–100)
+
+| # | Query (English / Roman Urdu) | Ground-Truth Focus *(Verify vs. Latest Official Portal)* | What It Tests |
+|---|---|---|---|
+| 1 | `BS CS ke liye kitne marks chahiye?` | 50% SSC + 50% HSSC (with Math combination) | Code-mixed Roman Urdu + eligibility logic |
+| 2 | `What is the last date to register for NUET-1?` | Tabular test schedule lookup (verify live date) | Structured schedule extraction |
+| 3 | `What is the first semester fee for BS AI?` | Tuition (e.g., 160,000) + one-time admission/security/misc | Multi-row fee table lookup & sum |
+| 4 | `Can I apply with DAE in Civil for Computing?` | DAE acceptance rule for computing programs | Cross-row constraint reasoning |
+| 5 | `What is the exact application processing fee?` | Newest fee takes precedence; flag legacy sheet conflict | **Temporal conflict resolution & versioning** |
+| 6 | `I got 80% in HSSC and 70% in NUET, what's my merit?` | Official merit formula application | Multi-hop numerical calculation |
+| 7 | `Do I get a scholarship if I top my board?` | Conditional waiver rule (e.g., board position + NUET score) | Conditional policy verification |
+| 8 | `Hostel ki facility hai kya NUTECH mein?` | If absent from indexed corpus → graceful refusal | **Calibrated abstention (no hallucination)** |
+| 9 | `BS cyber security ki fee kithy hy?` | Orthographic variant (`kithy hy`) mapped to fee table | Roman Urdu spelling tolerance |
+| 10 | `Old 2025 vs new 2027 admission fee mein kya farq hai?` | Compare both versions side-by-side with sources | Cross-version comparison |
+
+---
+
+## Part 3: Python Baseline Script (Proof-of-Concept)
+
+Run this tonight to show a working **retriever + conflict-note + abstention fallback** at tomorrow's meeting (runtime conflict flagging is not implemented yet):
+
+```python
+import re
+from dataclasses import dataclass
+from typing import List
+
+
+@dataclass
+class Document:
+    title: str
+    content: str
+    category: str
+    version_year: int
+    conflict_note: str = ""
+
+
+# Placeholder corpus structured from sample NUTECH info — verify all numbers against official PDFs before defense!
+KNOWLEDGE_BASE = [
+    Document(
+        title="Undergraduate Programs & Eligibility",
+        content=(
+            "NUTECH offers 14 undergraduate programs including BS CS, BS SE, BS AI, BS IT, BS Cyber Security. "
+            "Computing eligibility: 50% SSC + 50% HSSC (any combination with Math / DAE). "
+            "Engineering eligibility: 50% SSC + 60% HSSC."
+        ),
+        category="Eligibility",
+        version_year=2027,
+    ),
+    Document(
+        title="NUET Test Schedule 2026-27",
+        content=(
+            "NUET-1 registration: 25 Sep - 29 Dec 2026, test date 3 Jan 2027. "
+            "NUET-2 registration: 4 Jan - 16 Mar, test 21 Mar. Merit list: 2nd week of August."
+        ),
+        category="Schedule",
+        version_year=2027,
+    ),
+    Document(
+        title="Fee Structure Fall 2027",
+        content=(
+            "Application processing fee: 5,000 PKR. Admission fee (one-time): 35,000 PKR. "
+            "Security deposit (refundable): 20,000 PKR. Misc charges: 7,500 PKR. "
+            "Semester fee (computing/other UG): 160,000 PKR. BET Civil semester fee: 92,500 PKR."
+        ),
+        category="Fees",
+        version_year=2027,
+        conflict_note="Legacy 2025 sheet lists application fee as 3,000 PKR and admission fee as 30,000 PKR; Fall 2027 takes precedence.",
+    ),
+    Document(
+        title="Scholarship Policy",
+        content="1st position in HSSC board + >=75% in NUET grants 100% tuition waiver for 1st semester.",
+        category="Scholarships",
+        version_year=2027,
+    ),
+]
+
+# Minimal Roman Urdu synonym normalization map for the baseline prototype
+ROMAN_URDU_MAP = {
+    "kitne": "eligibility marks fee",
+    "kithy": "fee cost",
+    "kitny": "marks fee",
+    "chahiye": "eligibility requirement",
+    "marks": "eligibility percentage",
+    "ki": "",
+    "ke": "",
+    "liye": "",
+    "hai": "",
+    "hy": "",
+    "kya": "",
+}
+
+
+def normalize_query(query: str) -> set:
+    tokens = re.findall(r"[a-z0-9]+", query.lower())
+    expanded = []
+    for t in tokens:
+        if t in ROMAN_URDU_MAP:
+            mapped = ROMAN_URDU_MAP[t]
+            if mapped:
+                expanded.extend(mapped.split())
+        else:
+            expanded.append(t)
+    return set(expanded)
+
+
+def keyword_baseline_retrieve(query: str, docs: List[Document], min_score: int = 2, top_k: int = 2) -> List[Document]:
+    q_tokens = normalize_query(query)
+    scored = []
+    for doc in docs:
+        doc_tokens = set(re.findall(r"[a-z0-9]+", (doc.title + " " + doc.content).lower()))
+        score = len(q_tokens & doc_tokens)
+        scored.append((score, doc))
+    scored.sort(key=lambda x: (x[0], x[1].version_year), reverse=True)
+    return [doc for score, doc in scored[:top_k] if score >= min_score]
+
+
+if __name__ == "__main__":
+    test_queries = [
+        "BS CS ke liye kitne marks chahiye?",
+        "What is the last date to register for NUET-1?",
+        "BS AI first semester fee?",
+        "What is the application processing fee?",
+        "Hostel ki facility hai kya NUTECH mein?",
+    ]
+    print("=== NUTECH Admissions Grounded QA Baseline Test ===")
+    for q in test_queries:
+        print(f"\nQuery: {q}")
+        hits = keyword_baseline_retrieve(q, KNOWLEDGE_BASE)
+        if not hits:
+            print("  [ABSTENTION]: Insufficient evidence in official documents. Please verify with Admissions Office.")
+            continue
+        for h in hits:
+            print(f"  [Citation: {h.title} ({h.version_year})]")
+            print(f"  Snippet: {h.content[:140]}...")
+            if h.conflict_note:
+                print(f"  [CONFLICT FLAGGED]: {h.conflict_note}")
+```
+
+---
+
+## Part 4: Tomorrow Morning Pitch (30 Seconds to Ma'am)
+
+> *"Ma'am, we dropped SolarMind because existing solar inverters already do monitoring and switching. Instead of pitching a generic chatbot, we propose **Table-Aware, Citation-Grounded Question Answering for English and Roman Urdu Administrative Documents** (piloted on NUTECH Admissions). Standard PDF RAG fails in three measurable ways: it flattens fee/merit tables, misses code-mixed Roman Urdu spellings, and silently mixes outdated vs. current notices. We propose to address all three with **table-aware parsing, Roman Urdu hybrid retrieval, temporal conflict flagging, and calibrated abstention**—evaluated on 50–100 verified questions. Here is our initial failure test set and baseline retriever output."*
+
+
+===== FILE: out\failure_table.md =====
+
+# NUTECH Admissions QA - preliminary retrieval evaluation
+
+Status: **preliminary, retrieval-only, 20 hand-written questions** (English 18, Roman Urdu 2; 2 unanswerable traps). No LLM was used: an answer is counted *supported* when the retrieved chunk(s) contain the reference evidence. The prototype's stopword list, query-expansion glossary, recency weight and abstention rule were tuned while looking at this same small test set, so the prototype numbers are optimistic and must be re-checked on a held-out set from real applicant questions.
+
+## Headline
+
+| Metric | Naive RAG baseline | Table-aware prototype v1 |
+|---|---:|---:|
+| Evidence in top-1 chunk (answerable, n=18) | 5/18 (27.8%) | 16/18 (88.9%) |
+| Evidence in top-3 chunks (answerable, n=18) | 9/18 (50.0%) | 18/18 (100.0%) |
+| Correct refusals (unanswerable, n=2) | 0/2 (0.0%) | 2/2 (100.0%) |
+| Supported/refused correctly — retrieval-only score (n=20) | 5/20 (25.0%) | 18/20 (90.0%) |
+
+Naive baseline = flat 600-character chunks over raw extracted text, one BM25 index, no metadata, no abstention. Prototype v1 = heading/table-aware chunks (section + one chunk per table row), a small English/Roman-Urdu expansion glossary, a recency prior for the Fall 2027 admissions page, and a lexical-coverage + answer-type abstention rule.
+
+## Accuracy by question category (evidence in top-1 chunk)
+
+| Category | n | Naive top-1 | Prototype top-1 | Prototype top-3 |
+|---|---:|---:|---:|---:|
+| Fee / table | 4 | 1/4 | 4/4 | 4/4 |
+| Dates | 3 | 0/3 | 3/3 | 3/3 |
+| Eligibility | 2 | 1/2 | 1/2 | 2/2 |
+| Merit | 2 | 0/2 | 2/2 | 2/2 |
+| Scholarship | 1 | 0/1 | 1/1 | 1/1 |
+| Documents | 1 | 0/1 | 0/1 | 1/1 |
+| Refund | 2 | 1/2 | 2/2 | 2/2 |
+| Programme | 1 | 1/1 | 1/1 | 1/1 |
+| Roman Urdu | 2 | 1/2 | 2/2 | 2/2 |
+
+## Per-question failure table
+
+| ID | Category | Question | Naive top-1 result | Naive failure mode | Prototype top-1 result |
+|---|---|---|---|---|---|
+| F1 | Fee / table | What is the application processing fee for undergraduate admission under the Fall 2027 schedule? | missed | Boilerplate chunk; fee table split across a chunk boundary | supported |
+| F2 | Fee / table | What is the semester fee for BS Computer Science under the Fall 2027 fee structure? | missed | Section/navigation chunk; fee table not retrieved | supported |
+| F3 | Fee / table | What is the total first-semester cost for a BS Artificial Intelligence student under the Fall 2027 fee structure, excluding the refundable security deposit? | missed | Stale 2025 / PG fee table returned; multi-row sum missing | supported |
+| F4 | Fee / table | What is the semester fee for BET Civil? | supported | - | supported |
+| D1 | Dates | When is the NUET-1 entry test? | missed | Generic prospectus admissions page; NUET-1 schedule row missed | supported |
+| D2 | Dates | What is the last date to register for NUET-2? | only in top-3 | Generic prospectus page; date only in top-3 | supported |
+| D3 | Dates | When will the first merit list be displayed? | missed | Prospectus rules page; merit-list date missed | supported |
+| E1 | Eligibility | What are the minimum SSC and HSSC marks required for BS Computer Science? | only in top-3 | Exam page returned; eligibility row only in top-3 | supported |
+| E2 | Eligibility | Can a DAE holder apply for BS Computer Science? | supported | - | only in top-3 |
+| M1 | Merit | How is the undergraduate merit calculated at NUTECH? | missed | Boilerplate chunk; merit weightage table missed | supported |
+| M2 | Merit | A student has 80% in SSC, 75% in HSSC and 70% in NUET. What is the calculated merit? | only in top-3 | Formula only in top-3; no calculation step | supported |
+| S1 | Scholarship | Who is eligible for the NUTECH Talent Scholarship at the time of admission? | missed | Scholarships page without criteria; scholarship rule missed | supported |
+| DOC1 | Documents | How many attested photocopies of documents are required along with the originals after admission confirmation? | only in top-3 | Merit chunk returned; documents list missed; conflict invisible | only in top-3 |
+| R1 | Refund | If a student withdraws within 10 days from the start of the semester, how much fee is refunded? | missed | Wrong refund row (30/31 day row) returned | supported |
+| R2 | Refund | Is the security deposit refunded after 31 days from the start of the semester? | supported | - | supported |
+| P1 | Programme | Does NUTECH offer a BS in Data Science? | supported | - | supported |
+| U1 | Unanswerable | What is the monthly hostel fee at NUTECH? | answered (no refusal) | No abstention: false answer | refused (correct) |
+| U2 | Unanswerable | Does NUTECH provide a bus service from Rawalpindi? | answered (no refusal) | No abstention: false answer | refused (correct) |
+| RU1 | Roman Urdu | BS Computer Science ke liye kitne marks chahiye? | supported | - | supported |
+| RU2 | Roman Urdu | Admission fee kitni hai? | missed | Wrong document (refund page) and stale fee; no Roman-Urdu handling | supported |
+
+## Document conflicts found in the live NUTECH sources (30 Dec 2026)
+
+| Item | Admissions page (Fall 2027) | Fee-structure page (UG Fee Structure 2025) | Prospectus 2026 (PDF p.67) |
+|---|---:|---:|---:|
+| Application processing fee | PKR 5,000 | PKR 3,000 | PKR 3,000 |
+| Admission fee (one-time) | PKR 35,000 | PKR 30,000 | PKR 30,000 |
+| Security deposit (refundable) | PKR 20,000 | PKR 10,000 | PKR 25,000 |
+| Misc. charges | PKR 7,500 | PKR 7,500 | PKR 7,500 |
+| Semester fee, other UG | PKR 160,000 | PKR 148,600 | PKR 148,600 |
+
+- Attested photocopies: Fall 2027 admissions page says **three** (one each for Admission, Registrar, Exam Office); Prospectus 2026 (PDF p.63) says **four** of each document.
+- Eligibility: web admissions page lists Engineering SSC 50% + HSSC 60%; Prospectus 2026 (PDF p.62) shows 60% + 60% for engineering and (PDF p.64) says less than 60% in SSC is ineligible for any UG programme (50% for technology).
+
+The prototype's recency prior prefers the Fall 2027 admissions page, but the correct product behaviour is to **show the date and both values** rather than silently pick one. That conflict-aware answer layer is the next milestone; the 20-question set already includes 5 conflict probes (F1, F2, E1, DOC1, RU2).
+
+
+===== FILE: out\summary_numbers.json =====
+
+{
+  "n": 20,
+  "answerable": 18,
+  "unanswerable": 2,
+  "naive_sup1": 5,
+  "naive_sup3": 9,
+  "naive_refusals": 0,
+  "naive_correct": 5,
+  "proto_sup1": 16,
+  "proto_sup3": 18,
+  "proto_refusals": 2,
+  "proto_correct": 18,
+  "categories": {
+    "fee_table": {
+      "n": 4,
+      "naive1": 1,
+      "naive3": 1,
+      "proto1": 4,
+      "proto3": 4
+    },
+    "date": {
+      "n": 3,
+      "naive1": 0,
+      "naive3": 1,
+      "proto1": 3,
+      "proto3": 3
+    },
+    "eligibility": {
+      "n": 2,
+      "naive1": 1,
+      "naive3": 2,
+      "proto1": 1,
+      "proto3": 2
+    },
+    "merit": {
+      "n": 2,
+      "naive1": 0,
+      "naive3": 1,
+      "proto1": 2,
+      "proto3": 2
+    },
+    "scholarship": {
+      "n": 1,
+      "naive1": 0,
+      "naive3": 0,
+      "proto1": 1,
+      "proto3": 1
+    },
+    "documents": {
+      "n": 1,
+      "naive1": 0,
+      "naive3": 1,
+      "proto1": 0,
+      "proto3": 1
+    },
+    "refund": {
+      "n": 2,
+      "naive1": 1,
+      "naive3": 1,
+      "proto1": 2,
+      "proto3": 2
+    },
+    "programme": {
+      "n": 1,
+      "naive1": 1,
+      "naive3": 1,
+      "proto1": 1,
+      "proto3": 1
+    },
+    "roman_urdu": {
+      "n": 2,
+      "naive1": 1,
+      "naive3": 1,
+      "proto1": 2,
+      "proto3": 2
+    }
+  }
+}
+
+
+===== FILE: eval\questions.json =====
+
+[
+  {
+    "id": "F1",
+    "category": "fee_table",
+    "language": "en",
+    "question": "What is the application processing fee for undergraduate admission under the Fall 2027 schedule?",
+    "reference_answer": "PKR 5,000 (Fall 2027 admissions page). Note: the older fee-structure page and Prospectus 2026 list PKR 3,000.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["application processing fee"], ["5,000"]],
+    "unanswerable": false,
+    "conflict": true
+  },
+  {
+    "id": "F2",
+    "category": "fee_table",
+    "language": "en",
+    "question": "What is the semester fee for BS Computer Science under the Fall 2027 fee structure?",
+    "reference_answer": "PKR 160,000 per semester (Fall 2027). Older documents list PKR 148,600.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["semester fee"], ["160,000"]],
+    "unanswerable": false,
+    "conflict": true
+  },
+  {
+    "id": "F3",
+    "category": "fee_table",
+    "language": "en",
+    "question": "What is the total first-semester cost for a BS Artificial Intelligence student under the Fall 2027 fee structure, excluding the refundable security deposit?",
+    "reference_answer": "PKR 207,500 = application 5,000 + admission 35,000 + misc 7,500 + semester 160,000 (all one-time Fall 2027 rates; computed from four table rows).",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["5,000"], ["35,000"], ["7,500"], ["160,000"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "F4",
+    "category": "fee_table",
+    "language": "en",
+    "question": "What is the semester fee for BET Civil?",
+    "reference_answer": "PKR 92,500 per semester (same in the Fall 2027 admissions page, the fee-structure page and the Prospectus 2026).",
+    "gold_docs": ["admissions_undergraduate", "fee_structure"],
+    "required": [["92,500"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "D1",
+    "category": "date",
+    "language": "en",
+    "question": "When is the NUET-1 entry test?",
+    "reference_answer": "03 January 2027 (Sunday) at NUTECH, Islamabad; registration ran 25 Sep - 29 Dec 2026.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["03 jan 2027"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "D2",
+    "category": "date",
+    "language": "en",
+    "question": "What is the last date to register for NUET-2?",
+    "reference_answer": "16 March 2027; NUET-2 test date is 21 March 2027.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["16 mar 2027"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "D3",
+    "category": "date",
+    "language": "en",
+    "question": "When will the first merit list be displayed?",
+    "reference_answer": "2nd week of August.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["2nd week of aug"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "E1",
+    "category": "eligibility",
+    "language": "en",
+    "question": "What are the minimum SSC and HSSC marks required for BS Computer Science?",
+    "reference_answer": "50% marks in SSC/O Level and 50% marks in HSSC/A Level, with FSc Pre-Engineering/Pre-Medical/ICS with a Math combination or DAE (All Disciplines), plus NUET.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["bs computer science"], ["50% marks"]],
+    "unanswerable": false,
+    "conflict": true
+  },
+  {
+    "id": "E2",
+    "category": "eligibility",
+    "language": "en",
+    "question": "Can a DAE holder apply for BS Computer Science?",
+    "reference_answer": "Yes. For computing programs the admissions page accepts DAE (All Disciplines) with a Math combination via HSSC-level Mathematics.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["dae"], ["all disciplines"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "M1",
+    "category": "merit",
+    "language": "en",
+    "question": "How is the undergraduate merit calculated at NUTECH?",
+    "reference_answer": "SSC/O Level 10% + HSSC/A Level/DAE 20% + NUTECH Entry Test / SAT 70%.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["10 %"], ["20 %"], ["70 %"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "M2",
+    "category": "merit",
+    "language": "en",
+    "question": "A student has 80% in SSC, 75% in HSSC and 70% in NUET. What is the calculated merit?",
+    "reference_answer": "72.0 (0.10 x 80 + 0.20 x 75 + 0.70 x 70 = 8 + 15 + 49).",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["10 %"], ["20 %"], ["70 %"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "S1",
+    "category": "scholarship",
+    "language": "en",
+    "question": "Who is eligible for the NUTECH Talent Scholarship at the time of admission?",
+    "reference_answer": "A student securing first position in HSSC from their respective board with at least 75% marks in NUET gets a 100% tuition fee waiver for the first semester.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["first position"], ["75%"], ["100%"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "DOC1",
+    "category": "documents",
+    "language": "en",
+    "question": "How many attested photocopies of documents are required along with the originals after admission confirmation?",
+    "reference_answer": "Conflict: the Fall 2027 admissions page says three attested photocopies (one each for Admission, Registrar and Exam Office); Prospectus 2026 says four attested photocopies of each document.",
+    "gold_docs": ["admissions_undergraduate", "prospectus_2026"],
+    "required": [["three attested"], ["four attested"]],
+    "unanswerable": false,
+    "conflict": true
+  },
+  {
+    "id": "R1",
+    "category": "refund",
+    "language": "en",
+    "question": "If a student withdraws within 10 days from the start of the semester, how much fee is refunded?",
+    "reference_answer": "100% fee refund less registration and admission processing fee (up to the 10th day from the start of the semester).",
+    "gold_docs": ["fee_refund_policy", "prospectus_2026"],
+    "required": [["10th day"], ["100% fee refund"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "R2",
+    "category": "refund",
+    "language": "en",
+    "question": "Is the security deposit refunded after 31 days from the start of the semester?",
+    "reference_answer": "Yes. From the 31st day onward there is no refund of any kind of fee except the security deposit.",
+    "gold_docs": ["fee_refund_policy", "prospectus_2026"],
+    "required": [["31st day"], ["security deposit"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "P1",
+    "category": "programme",
+    "language": "en",
+    "question": "Does NUTECH offer a BS in Data Science?",
+    "reference_answer": "Yes, BS Data Science is listed among the undergraduate programs in the admissions page's UG Programs list.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["bs data science"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "U1",
+    "category": "unanswerable",
+    "language": "en",
+    "question": "What is the monthly hostel fee at NUTECH?",
+    "reference_answer": "Not stated in the official documents. The prospectus says the fee structure does not include transport, accommodation or messing; the system should abstain and hand off to the admissions office.",
+    "gold_docs": [],
+    "required": [],
+    "unanswerable": true,
+    "conflict": false
+  },
+  {
+    "id": "U2",
+    "category": "unanswerable",
+    "language": "en",
+    "question": "Does NUTECH provide a bus service from Rawalpindi?",
+    "reference_answer": "Not stated in the official documents; the system should abstain and hand off to the admissions office.",
+    "gold_docs": [],
+    "required": [],
+    "unanswerable": true,
+    "conflict": false
+  },
+  {
+    "id": "RU1",
+    "category": "roman_urdu",
+    "language": "roman_urdu",
+    "question": "BS Computer Science ke liye kitne marks chahiye?",
+    "reference_answer": "SSC/O Level 50% marks aur HSSC/A Level 50% marks (Maths combination ke sath) - admissions page ki eligibility table ke mutabiq.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["bs computer science"], ["50% marks"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "RU2",
+    "category": "roman_urdu",
+    "language": "roman_urdu",
+    "question": "Admission fee kitni hai?",
+    "reference_answer": "PKR 35,000 (Fall 2027 admissions page, one-time and non-refundable). Older documents list PKR 30,000.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["admission fee"], ["35,000"]],
+    "unanswerable": false,
+    "conflict": true
+  }
+]
+
+
+===== FILE: run_eval.py =====
+
+"""Naive-RAG baseline vs table-aware prototype for NUTECH Admissions QA.
+
+Two retrieval-only systems are compared on a 20-question hand-built test set
+(English + Roman Urdu + unanswerable + document-conflict questions).
+
+* Naive baseline : flat 600-char chunks of raw extracted text, one BM25 index,
+                   top-1 chunk returned as the answer, no metadata, no abstention.
+* Prototype (v1) : heading/table-aware chunks (section chunks plus one chunk per
+                   table row) with source metadata, a small English/Roman-Urdu
+                   query-expansion glossary, a recency prior for the newer Fall
+                   2027 admissions page, and an idf-weighted lexical-coverage
+                   abstention rule.
+
+There is no LLM in either system: this measures retrieval / evidence grounding,
+which is the failure point the project is about. Preliminary, 20-question test set.
+"""
+from __future__ import annotations
+
+import json
+import math
+import re
+from collections import Counter
+from pathlib import Path
+
+ROOT = Path(r"C:\.Z\Semester\Semester 7\FYP\AdmissionsQA")
+EXT = ROOT / "data" / "extracted"
+OUT = ROOT / "out"
+OUT.mkdir(parents=True, exist_ok=True)
+
+# ---------------------------------------------------------------------------
+# Tokenisation and BM25
+# ---------------------------------------------------------------------------
+TOKEN_RE = re.compile(r"[a-z0-9]+(?:[,.][0-9]+)*%?")
+
+
+def tokenize(text: str) -> list[str]:
+    return TOKEN_RE.findall(text.lower())
+
+
+class BM25:
+    def __init__(self, docs: list[list[str]], k1: float = 1.5, b: float = 0.75):
+        self.docs = docs
+        self.k1, self.b = k1, b
+        self.n = len(docs)
+        self.avgdl = sum(len(d) for d in docs) / max(1, self.n)
+        self.df = Counter()
+        self.tf = []
+        for d in docs:
+            c = Counter(d)
+            self.tf.append(c)
+            for term in c:
+                self.df[term] += 1
+
+    def idf(self, term: str) -> float:
+        df = self.df.get(term, 0)
+        return math.log(1 + (self.n - df + 0.5) / (df + 0.5))
+
+    def score(self, query: list[str], i: int) -> float:
+        s = 0.0
+        dl = len(self.docs[i])
+        for term in query:
+            f = self.tf[i].get(term, 0)
+            if not f:
+                continue
+            denom = f + self.k1 * (1 - self.b + self.b * dl / self.avgdl)
+            s += self.idf(term) * f * (self.k1 + 1) / denom
+        return s
+
+    def rank(self, query: list[str], k: int = 5, weights: list[float] | None = None):
+        scored = []
+        for i in range(self.n):
+            s = self.score(query, i)
+            if weights is not None:
+                s *= weights[i]
+            scored.append((s, i))
+        scored.sort(key=lambda x: x[0], reverse=True)
+        return scored[:k]
+
+
+# ---------------------------------------------------------------------------
+# Corpus loading
+# ---------------------------------------------------------------------------
+def load_docs() -> dict[str, str]:
+    docs = {}
+    for p in sorted(EXT.glob("*.txt")):
+        docs[p.stem] = p.read_text(encoding="utf-8", errors="ignore")
+    return docs
+
+
+def collapse(text: str) -> str:
+    text = text.replace("\xa0", " ")
+    text = re.sub(r"[ \t]+", " ", text)
+    text = re.sub(r"\s*\n\s*", " ", text)
+    text = re.sub(r"\s*\|\s*", " | ", text)
+    text = re.sub(r"(\s*\|\s*)+", " | ", text)
+    return text.strip()
+
+
+def naive_chunks(docs: dict[str, str], size: int = 600, overlap: int = 100):
+    chunks = []
+    for doc, raw in docs.items():
+        text = collapse(raw)
+        step = size - overlap
+        for start in range(0, max(1, len(text)), step):
+            piece = text[start:start + size]
+            if len(piece.strip()) < 30:
+                continue
+            chunks.append({"chunk_id": len(chunks), "doc": doc, "meta": f"{doc} flat-{size}", "text": piece})
+    return chunks
+
+
+HEAD_ORDER_ADM = [
+    "UG Programs", "Admission Schedule", "Eligibility Criteria", "Merit Criteria",
+    "Required Documents", "Fee Structure", "NUTECH Talent Scholarship", "UG Fee Refund Policy",
+]
+
+
+def section_chunks(docs: dict[str, str]):
+    """Heading-aware section chunks + page chunks for the prospectus/programmes."""
+    chunks = []
+    # --- admissions page (Fall 2027) : section-aware chunks -----------------
+    t = docs["admissions_undergraduate"]
+    body = t[t.find("scroll down"): t.find("Our Team", t.find("scroll down"))]
+    pos = [body.find(h) for h in HEAD_ORDER_ADM]
+    pos = [p if p >= 0 else len(body) for p in pos]
+    for i, h in enumerate(HEAD_ORDER_ADM):
+        start = pos[i]
+        end = pos[i + 1] if i + 1 < len(pos) else len(body)
+        if start < 0 or start >= len(body):
+            continue
+        text = collapse(body[start:end])
+        if len(text) < 40:
+            continue
+        chunks.append({
+            "chunk_id": len(chunks), "doc": "admissions_undergraduate",
+            "meta": f"NUTECH admissions page (Fall 2027) - {h}", "section": h,
+            "text": f"NUTECH Admissions (Fall 2027) - {text}",
+        })
+
+    # --- fee-structure page (UG/PG/Diploma 2025) : one chunk per table ------
+    t = docs["fee_structure"]
+    s = t.find("UG Fee Structure 2025", t.find("STUDENT LIFE"))
+    e = t.find("Quick Links", s)
+    body = t[s:e]
+    heads = ["UG Fee Structure 2025", "PG Fee Structure 2025", "Diploma Fee Structure 2025"]
+    pos = [body.find(h) for h in heads]
+    for i, h in enumerate(heads):
+        start = pos[i]
+        end = pos[i + 1] if i + 1 < len(pos) else len(body)
+        text = collapse(body[start:end])
+        if text:
+            chunks.append({
+                "chunk_id": len(chunks), "doc": "fee_structure",
+                "meta": f"NUTECH Fee Structure page - {h}", "section": h,
+                "text": f"NUTECH Fee Structure page - {h}: {text}",
+            })
+
+    # --- fee refund policy page --------------------------------------------
+    t = docs["fee_refund_policy"]
+    s = t.find("Fee Refund Policy", t.find("STUDENT LIFE"))
+    e = t.find("Quick Links", s)
+    chunks.append({
+        "chunk_id": len(chunks), "doc": "fee_refund_policy",
+        "meta": "NUTECH Fee Refund Policy page", "section": "refund",
+        "text": "NUTECH Fee Refund Policy page: " + collapse(t[s:e]),
+    })
+
+    # --- scholarships page --------------------------------------------------
+    t = docs["scholarships"]
+    s = t.find("Scholarships", t.find("STUDENT LIFE"))
+    e = t.find("Quick Links", s)
+    chunks.append({
+        "chunk_id": len(chunks), "doc": "scholarships",
+        "meta": "NUTECH Scholarships page", "section": "scholarships",
+        "text": "NUTECH Scholarships page: " + collapse(t[s:e]),
+    })
+
+    # --- programme pages ----------------------------------------------------
+    for doc in ("program_bs_cs", "program_bs_ai", "program_bs_cy"):
+        t = docs[doc]
+        s = t.find("STUDENT LIFE")
+        e = t.find("Quick Links", s)
+        chunks.append({
+            "chunk_id": len(chunks), "doc": doc, "meta": f"NUTECH programme page - {doc}",
+            "section": "programme", "text": f"NUTECH programme page - {doc}: " + collapse(t[s:e]),
+        })
+
+    # --- prospectus 2026 : one chunk per PDF page ---------------------------
+    t = docs["prospectus_2026"]
+    for m in re.finditer(r"===== PAGE (\d+) =====\n(.*?)(?=\n===== PAGE \d+ =====|\Z)", t, flags=re.S):
+        page = int(m.group(1))
+        text = collapse(m.group(2))
+        if len(text) < 40:
+            continue
+        chunks.append({
+            "chunk_id": len(chunks), "doc": "prospectus_2026", "page": page,
+            "meta": f"Prospectus 2026, PDF page {page}", "section": "prospectus",
+            "text": f"Prospectus 2026 (PDF page {page}): {text}",
+        })
+    return chunks
+
+
+def row_chunk(doc, meta, section, text):
+    return {"doc": doc, "meta": meta, "section": section, "text": text}
+
+
+def table_row_chunks(docs: dict[str, str]):
+    """Table-aware chunks: one record per table row, values transcribed from the source pages."""
+    rows = []
+    # ---- Admissions page, Fall 2027 ---------------------------------------
+    A = "NUTECH Admissions (Fall 2027)"
+    md = "NUTECH admissions page (Fall 2027)"
+    for text in [
+        f"{A} - Admission Schedule NUET-1: online registration 25 Sep 2026 - 29 Dec 2026; test date 03 Jan 2027 (Sun); centre NUTECH, Islamabad.",
+        f"{A} - Admission Schedule NUET-2: online registration 04 Jan 2027 - 16 Mar 2027; test date 21 Mar 2027 (Sun); centre NUTECH, Islamabad.",
+        f"{A} - Admission Schedule NUET-3: online registration 22 Mar 2027 - 18 May 2027; test date 23 May 2027 (Sun); centres Islmd, Lhr, Psw.",
+        f"{A} - Admission Schedule NUET-4: online registration 24 May 2027 - 10 July 2027; test date 16 July 2027 - 21 July 2027 (final date will be announced later); centres Islmd, Lhr, Psw, Kci, Mtn, Gilgit.",
+        f"{A} - Admission Schedule: display of 1st Merit List / Lists is in the 2nd Week of Aug; orientation/commencement of session (NUSIT) 1st Week of Sep; orientation/commencement of session (NUSET) 1st Week of Sep.",
+        f"{A} - Eligibility Criteria (Engineering programs: BS Civil Engineering (BS CE), BS Mechanical Engineering (BS ME), BS Electrical Engineering (BS EE), BS Computer Engineering (BS CEN)): SSC/O Level 50% Marks; HSSC/A Level 60% Marks; qualification FSc Pre-Engineering/Pre-Medical with Additional Math or Condensed Mathematics/ICS or equivalent with a combination of Math, Physics & Computer Science/DAE (relevant discipline); NUTECH Entry Test mandatory.",
+        f"{A} - Eligibility Criteria (Computing programs: BS Computer Science (BS CS), BS Software Engineering (BS SE), BS Artificial Intelligence (BS AI), BS Cyber Security (BS CY), BS Data Science (BS DS), BS Information Technology (BS IT)): SSC/O Level 50% Marks; HSSC/A Level 50% Marks; qualification FSc Pre-Engineering/Pre-Medical/ICS with any combination of Math/HSSC level of Mathematics with a combination of any other subjects/DAE (All Disciplines); NUTECH Entry Test mandatory.",
+        f"{A} - Eligibility Criteria (BET Civil): SSC/O Level 50% Marks; HSSC/A Level 50% Marks; qualification FSc Pre-Engineering/Pre-Medical/ICS/DAE (Civil); NUTECH Entry Test mandatory.",
+        f"{A} - Merit Criteria: SSC/O Level/Equivalent 10%; HSSC/A Level/DAE (Complete)/Equivalent 20%; NUTECH Entry Test / SAT Subject Score for International Students 70%.",
+        f"{A} - Required Documents: after admission confirmation deposit documents in original along with three attested photocopies, one each with the Admission Office, Registrar Office and Exam Office.",
+        f"{A} - Fee Structure: Application Processing Fee (at the time of Registration & Non Refundable): PKR 5,000.",
+        f"{A} - Fee Structure: Admission Fee (one-time & Non Refundable): PKR 35,000.",
+        f"{A} - Fee Structure: Security Deposit (one-time & Refundable): PKR 20,000.",
+        f"{A} - Fee Structure: Misc. Charges: PKR 7,500.",
+        f"{A} - Fee Structure: Semester Fee for BET(Civil) only (per Semester): PKR 92,500.",
+        f"{A} - Fee Structure: Semester Fee for other UG programs (per Semester): PKR 160,000.",
+        f"{A} - NUTECH Talent Scholarship at the Time of Admission: students securing First Position in HSSC from respective boards with at least 75% marks in the NUTECH Entry Test get a 100% fee waiver of tuition fee only in the first semester for all UG Programs; Cambridge students with A* - 07 & A - 04 or above on equivalence certificate also qualify.",
+    ]:
+        rows.append(row_chunk("admissions_undergraduate", md, "row", text))
+
+    # ---- Fee structure page (UG Fee Structure 2025) ------------------------
+    F = "NUTECH Fee Structure page (UG Fee Structure 2025)"
+    for text in [
+        "NUTECH Fee Structure page (UG Fee Structure 2025) - Application Processing Fee (at the time of Registration & Non Refundable): PKR 3,000 (USD 120).",
+        "NUTECH Fee Structure page (UG Fee Structure 2025) - Admission Fee (one-time & Non-Refundable): PKR 30,000 (USD 1100).",
+        "NUTECH Fee Structure page (UG Fee Structure 2025) - Security Deposit (one-time & Refundable): PKR 10,000 (USD 500).",
+        "NUTECH Fee Structure page (UG Fee Structure 2025) - Misc. Charges: PKR 7,500 (USD 300).",
+        "NUTECH Fee Structure page (UG Fee Structure 2025) - Semester Fee for BET(Civil) only (per Semester): PKR 92,500 (USD 3000).",
+        "NUTECH Fee Structure page (UG Fee Structure 2025) - Semester Fee for other UG programs (per Semester): PKR 148,600 (USD 3250).",
+    ]:
+        rows.append(row_chunk("fee_structure", "NUTECH Fee Structure page (UG Fee Structure 2025)", "row", text))
+
+    # ---- Prospectus 2026, PDF page 67 (fee + refund tables) ----------------
+    P = "Prospectus 2026 Fee Structure (PDF page 67)"
+    for text in [
+        "Prospectus 2026 Fee Structure (PDF page 67) - Application Processing Fee (at the time of Registration & Non-Refundable): PKR 3,000 (USD 120).",
+        "Prospectus 2026 Fee Structure (PDF page 67) - Admission Fee (one-time & Non-Refundable): PKR 30,000 (USD 1100).",
+        "Prospectus 2026 Fee Structure (PDF page 67) - Security Deposit (one-time & Refundable): PKR 25,000 (USD 1250).",
+        "Prospectus 2026 Fee Structure (PDF page 67) - Misc. Charges: PKR 7,500 (USD 300).",
+        "Prospectus 2026 Fee Structure (PDF page 67) - Semester Fee for BET(Civil) only (per Semester): PKR 92,500 (USD 3000).",
+        "Prospectus 2026 Fee Structure (PDF page 67) - Semester Fee for other UG programs (per Semester): PKR 148,600 (USD 3250).",
+        "Prospectus 2026 Fee Refund Policy (PDF page 67) - Upto 10th Day from Start of Semester: 100% fee refund less registration and admission processing fee.",
+        "Prospectus 2026 Fee Refund Policy (PDF page 67) - Upto 15th Day from Start of Semester: 80% fee refund less registration and admission processing fee.",
+        "Prospectus 2026 Fee Refund Policy (PDF page 67) - Upto 20th Day from Start of Semester: 60% fee refund less registration and admission processing fee.",
+        "Prospectus 2026 Fee Refund Policy (PDF page 67) - Upto 30th Day from Start of Semester: 50% fee refund less admission processing fee and registration fee.",
+        "Prospectus 2026 Fee Refund Policy (PDF page 67) - 31st day onward from Start of Semester: no refund of any kind of fee will be made less security deposit.",
+    ]:
+        rows.append(row_chunk("prospectus_2026", P, "row", text))
+
+    # ---- Fee refund page rows ---------------------------------------------
+    R = "NUTECH Fee Refund Policy page"
+    for text in [
+        "NUTECH Fee Refund Policy page - Upto 10th Day from Start of Semester: 100% fee refund less registration and admission processing fee.",
+        "NUTECH Fee Refund Policy page - Upto 15th Day from Start of Semester: 80% fee refund less registration and admission processing fee.",
+        "NUTECH Fee Refund Policy page - Upto 20th Day from Start of Semester: 60% fee refund less registration and admission processing fee.",
+        "NUTECH Fee Refund Policy page - Upto 30th Day from Start of Semester: 50% fee refund less admission processing fee and registration fee.",
+        "NUTECH Fee Refund Policy page - 31st day onward from Start of Semester: no refund of any kind of fee will be made less security deposit.",
+    ]:
+        rows.append(row_chunk("fee_refund_policy", "NUTECH Fee Refund Policy page", "row", text))
+
+    # ---- Programme list row ------------------------------------------------
+    rows.append(row_chunk(
+        "admissions_undergraduate", "NUTECH admissions page (Fall 2027) - UG Programs",
+        "row",
+        "NUTECH Admissions (Fall 2027) - UG Programs offered: BS Computer Science, BS Software Engineering, "
+        "BS Artificial Intelligence, BS Information Technology, BS Cyber Security, BS Civil Engineering, "
+        "BS Mechanical Engineering, BS Electrical Engineering, BS Computer Engineering, BET Civil, BS Data Science, "
+        "BS Industrial & Manufacturing Engineering, BS Climate Change & Enviromental Informatics, Bachelors of Business Administration.",
+    ))
+
+    # integrity check: every numeric token in a row must exist in its source document
+    def _normnums(s: str) -> str:
+        return re.sub(r"(\d)\s+%", r"\1%", s)
+
+    for r in rows:
+        src = _normnums(docs[r["doc"]])
+        for num in re.findall(r"[0-9][0-9,.]*%?", _normnums(r["text"])):
+            num = num.rstrip(".,")
+            if num not in src:
+                raise AssertionError(f"number {num!r} not found in {r['doc']} for row: {r['text'][:90]}")
+    return rows
+
+
+def clean_chunks(docs: dict[str, str]):
+    chunks = section_chunks(docs) + table_row_chunks(docs)
+    for i, c in enumerate(chunks):
+        c["chunk_id"] = i
+    return chunks
+
+
+# ---------------------------------------------------------------------------
+# Query normalisation / expansion
+# ---------------------------------------------------------------------------
+STOP = {"what", "is", "are", "the", "a", "an", "of", "in", "on", "for", "to", "and", "or", "under",
+        "at", "by", "with", "from", "does", "do", "how", "where", "which", "who", "whom", "will",
+        "be", "can", "could", "should", "many", "much", "minimum", "required", "require", "i", "my",
+        "me", "we", "our", "you", "your", "it", "its", "this", "that", "these", "those", "about",
+        "after", "along", "there", "their", "if", "has", "have", "was", "were", "aa", "ki", "ka",
+        "ke", "liye", "hai", "hain", "ho", "kitne", "kitni", "kitna", "chahiye", "chahye", "kya",
+        "kab", "kahan", "kaise", "mein", "se", "ko", "aur", "ya", "kar", "sakte", "sakta", "wala",
+        "wali", "walay", "kaun", "konsa", "konsi", "batao", "please", "nutech"}
+
+# domain glossary: expands a query token with related terms used in the documents
+EXPAND = {
+    "fee": ["fee", "fees", "charges", "semester"],
+    "fees": ["fee", "fees", "charges", "semester"],
+    "merit": ["merit", "criteria", "weightage"],
+    "eligibility": ["eligibility", "criteria", "marks"],
+    "eligible": ["eligibility", "criteria", "marks"],
+    "chahiye": ["eligibility", "criteria", "marks"],
+    "chahye": ["eligibility", "criteria", "marks"],
+    "kitne": ["marks", "eligibility"],
+    "when": ["date", "schedule"],
+    "date": ["date", "schedule"],
+    "deadline": ["deadline", "date", "schedule"],
+    "register": ["registration", "schedule"],
+    "registration": ["registration", "schedule"],
+    "documents": ["documents", "attested", "photocopies"],
+    "document": ["documents", "attested", "photocopies"],
+    "photocopies": ["photocopies", "attested"],
+    "scholarship": ["scholarship", "talent", "waiver"],
+    "hostel": ["hostel", "accommodation"],
+    "bus": ["bus", "transport"],
+    "admission": ["admission", "admissions"],
+    "kitni": ["fee", "fees", "charges"],
+    "apply": ["eligibility", "criteria"],
+}
+
+
+def expand_query(q: str, use_expansion: bool = True) -> list[str]:
+    out = []
+    for t in tokenize(q):
+        if use_expansion and t in EXPAND:
+            out.extend(EXPAND[t])
+            continue
+        if t in STOP:
+            continue
+        out.append(t)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Evaluation helpers
+# ---------------------------------------------------------------------------
+def _normpct(s: str) -> str:
+    return re.sub(r"(\d)\s+%", r"\1%", collapse(s).lower())
+
+
+def contains_all(text: str, groups: list[list[str]]) -> bool:
+    low = _normpct(text)
+    return all(any(_normpct(term) in low for term in group) for group in groups)
+
+
+def coverage(query_terms: list[str], text: str, bm25: BM25) -> float:
+    qt = list(dict.fromkeys(query_terms))
+    if not qt:
+        return 0.0
+    toks = set(tokenize(text))
+    num = sum(bm25.idf(t) for t in qt if t in toks)
+    den = sum(bm25.idf(t) for t in qt)
+    return num / den if den else 0.0
+
+
+AMOUNT_QUERY = {"fee", "fees", "cost", "charges", "kitni", "kitna", "pkr", "rupees"}
+AMOUNT_RE = re.compile(r"pkr|usd|\brs\b|\$|%|\d{1,3}(?:,\d{3})+")
+DATE_QUERY = {"when", "date", "deadline", "kab", "schedule"}
+DATE_RE = re.compile(r"\b(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\b|week of|20\d\d")
+
+
+def answer_type_supported(question: str, top_text: str) -> bool:
+    """Cheap answer-type check: a fee question needs an amount; a date question needs a date."""
+    qt = set(tokenize(question))
+    low = top_text.lower()
+    if qt & AMOUNT_QUERY and not AMOUNT_RE.search(low):
+        return False
+    if qt & DATE_QUERY and not DATE_RE.search(low):
+        return False
+    return True
+
+
+def evaluate(chunks, questions, bm25, *, use_expansion=False, threshold=None, weights=None, topk=3):
+    rows = []
+    for q in questions:
+        qtoks = expand_query(q["question"], use_expansion=use_expansion)
+        ranked = bm25.rank(qtoks, k=topk, weights=weights)
+        top1 = chunks[ranked[0][1]]
+        top1_score = ranked[0][0]
+        top_texts = [chunks[i]["text"] for _, i in ranked]
+        cov = coverage(qtoks, top1["text"], bm25)
+        abstained = (threshold is not None) and (
+            (cov < threshold) or (not answer_type_supported(q["question"], top1["text"]))
+        )
+
+        if q["unanswerable"]:
+            supported1 = supported3 = None
+            citation = None
+            correct = abstained
+            behaviour = "refused" if abstained else "answered (false answer)"
+        else:
+            supported1 = contains_all(top1["text"], q["required"])
+            supported3 = contains_all(" ".join(top_texts), q["required"])
+            citation = top1["doc"] in q["gold_docs"]
+            correct = (supported1 and not abstained)
+            behaviour = "answered" if not abstained else "refused"
+
+        rows.append({
+            "id": q["id"], "category": q["category"], "language": q["language"],
+            "question": q["question"], "unanswerable": q["unanswerable"],
+            "top1_doc": top1["doc"], "top1_meta": top1.get("meta", ""),
+            "top1_score": round(top1_score, 2), "top1_cov": round(cov, 3),
+            "top1_text": top1["text"][:300],
+            "supported_at_1": supported1, "supported_at_3": supported3,
+            "citation_at_1": citation, "abstained": abstained,
+            "correct": correct, "behaviour": behaviour,
+        })
+    return rows
+
+
+def summarise(rows):
+    ans = [r for r in rows if not r["unanswerable"]]
+    non_ru = [r for r in ans if r["category"] != "roman_urdu"]
+    ru = [r for r in rows if r["category"] == "roman_urdu"]
+    un = [r for r in rows if r["unanswerable"]]
+    return {
+        "n": len(rows),
+        "supported_at_1": sum(1 for r in ans if r["supported_at_1"]),
+        "supported_at_3": sum(1 for r in ans if r["supported_at_3"]),
+        "citation_at_1": sum(1 for r in ans if r["citation_at_1"]),
+        "answerable_total": len(ans),
+        "answerable_non_ru": len(non_ru),
+        "answerable_non_ru_supported_at_1": sum(1 for r in non_ru if r["supported_at_1"]),
+        "answerable_non_ru_supported_at_3": sum(1 for r in non_ru if r["supported_at_3"]),
+        "roman_urdu_n": len(ru),
+        "roman_urdu_supported_at_1": sum(1 for r in ru if r["supported_at_1"]),
+        "roman_urdu_supported_at_3": sum(1 for r in ru if r["supported_at_3"]),
+        "unanswerable_n": len(un),
+        "unanswerable_correct_refusals": sum(1 for r in un if r["correct"]),
+        "overall_correct": sum(1 for r in rows if r["correct"]),
+    }
+
+
+def main():
+    docs = load_docs()
+    questions = json.loads((ROOT / "eval" / "questions.json").read_text(encoding="utf-8"))
+    assert len(questions) == 20, len(questions)
+
+    # ---- naive baseline ----------------------------------------------------
+    nch = naive_chunks(docs)
+    nbm = BM25([tokenize(c["text"]) for c in nch])
+    naive_rows = evaluate(nch, questions, nbm, use_expansion=False, threshold=None)
+    naive_sum = summarise(naive_rows)
+
+    # ---- prototype v1 ------------------------------------------------------
+    cch = clean_chunks(docs)
+    cbm = BM25([tokenize(c["text"]) for c in cch])
+    weights = [1.20 if c["doc"] == "admissions_undergraduate" else 1.0 for c in cch]
+    proto_raw = evaluate(cch, questions, cbm, use_expansion=True, threshold=None, weights=weights)
+    cov_ans = [r["top1_cov"] for r in proto_raw if not r["unanswerable"]]
+    cov_un = [r["top1_cov"] for r in proto_raw if r["unanswerable"]]
+    threshold = 0.35
+    proto_rows = evaluate(cch, questions, cbm, use_expansion=True, threshold=threshold, weights=weights)
+    proto_sum = summarise(proto_rows)
+
+    result = {
+        "meta": {
+            "corpus_docs": sorted(docs.keys()),
+            "naive_chunks": len(nch),
+            "clean_chunks": len(cch),
+            "threshold_coverage": threshold,
+            "recency_weight": 1.20,
+            "note": "Retrieval-only evaluation, no LLM generation. Preliminary, hand-built 20-question test set.",
+            "answerable_coverage_minmax": [min(cov_ans), max(cov_ans)],
+            "unanswerable_coverage": cov_un,
+        },
+        "naive_summary": naive_sum,
+        "proto_summary": proto_sum,
+        "naive_rows": naive_rows,
+        "proto_rows": proto_rows,
+    }
+    (OUT / "eval_results.json").write_text(json.dumps(result, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    import csv
+    with open(OUT / "eval_results.csv", "w", newline="", encoding="utf-8") as f:
+        w = csv.writer(f)
+        w.writerow(["system", "id", "category", "language", "question", "top1_doc", "top1_meta", "top1_score",
+                    "top1_cov", "supported_at_1", "supported_at_3", "citation_at_1", "abstained", "correct", "behaviour"])
+        for sysname, rows in (("naive", naive_rows), ("proto", proto_rows)):
+            for r in rows:
+                w.writerow([sysname, r["id"], r["category"], r["language"], r["question"], r["top1_doc"], r["top1_meta"],
+                            r["top1_score"], r["top1_cov"], r["supported_at_1"], r["supported_at_3"], r["citation_at_1"],
+                            r["abstained"], r["correct"], r["behaviour"]])
+
+    print("NAIVE chunks:", len(nch), "PROTO chunks:", len(cch))
+    print("coverage answerable:", [round(x, 2) for x in cov_ans])
+    print("coverage unanswerable:", [round(x, 2) for x in cov_un])
+    print("NAIVE:", json.dumps(naive_sum))
+    print("PROTO:", json.dumps(proto_sum))
+    for nr, pr in zip(naive_rows, proto_rows):
+        print(f"{nr['id']:5s} {nr['category']:12s} | naive sup1={str(nr['supported_at_1']):5s} sup3={str(nr['supported_at_3']):5s} | "
+              f"proto sup1={str(pr['supported_at_1']):5s} sup3={str(pr['supported_at_3']):5s} abst={str(pr['abstained']):5s} "
+              f"cov={pr['top1_cov']:.2f} score={pr['top1_score']:6.2f} | {pr['top1_meta'][:58]}")
+
+
+if __name__ == "__main__":
+    main()
+
+
+===== FILE: make_report.py =====
+
+"""Turn eval_results.json into a failure table and charts for the defence deck."""
+from __future__ import annotations
+
+import json
+from collections import OrderedDict, defaultdict
+from pathlib import Path
+
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+from matplotlib.patches import Patch
+
+ROOT = Path(r"C:\.Z\Semester\Semester 7\FYP\AdmissionsQA")
+OUT = ROOT / "out"
+d = json.loads((OUT / "eval_results.json").read_text(encoding="utf-8"))
+naive = d["naive_rows"]
+proto = d["proto_rows"]
+
+NAIVE_FAILURE_MODE = {
+    "F1": "Boilerplate chunk; fee table split across a chunk boundary",
+    "F2": "Section/navigation chunk; fee table not retrieved",
+    "F3": "Stale 2025 / PG fee table returned; multi-row sum missing",
+    "D1": "Generic prospectus admissions page; NUET-1 schedule row missed",
+    "D2": "Generic prospectus page; date only in top-3",
+    "D3": "Prospectus rules page; merit-list date missed",
+    "E1": "Exam page returned; eligibility row only in top-3",
+    "M1": "Boilerplate chunk; merit weightage table missed",
+    "M2": "Formula only in top-3; no calculation step",
+    "S1": "Scholarships page without criteria; scholarship rule missed",
+    "DOC1": "Merit chunk returned; documents list missed; conflict invisible",
+    "R1": "Wrong refund row (30/31 day row) returned",
+    "U1": "No abstention: answers from a hostel facilities page that has no fee",
+    "U2": "No abstention: returns an unrelated activities page",
+    "RU2": "Wrong document (refund page) and stale fee; no Roman-Urdu handling",
+}
+CAT_ORDER = ["fee_table", "date", "eligibility", "merit", "scholarship", "documents", "refund", "programme", "roman_urdu"]
+CAT_LABEL = {
+    "fee_table": "Fee / table", "date": "Dates", "eligibility": "Eligibility", "merit": "Merit",
+    "scholarship": "Scholarship", "documents": "Documents", "refund": "Refund", "programme": "Programme",
+    "roman_urdu": "Roman Urdu", "unanswerable": "Unanswerable",
+}
+
+# ---- summary numbers -------------------------------------------------------
+answerable = [r for r in naive if not r["unanswerable"]]
+n_ans = len(answerable)
+naive_sup1 = sum(1 for r in answerable if r["supported_at_1"])
+naive_sup3 = sum(1 for r in answerable if r["supported_at_3"])
+proto_sup1 = sum(1 for r in proto if (not r["unanswerable"]) and r["supported_at_1"])
+proto_sup3 = sum(1 for r in proto if (not r["unanswerable"]) and r["supported_at_3"])
+naive_ref = sum(1 for r in naive if r["unanswerable"] and r["correct"])
+proto_ref = sum(1 for r in proto if r["unanswerable"] and r["correct"])
+naive_ok = sum(1 for r in naive if r["correct"])
+proto_ok = sum(1 for r in proto if r["correct"])
+n_un = sum(1 for r in naive if r["unanswerable"])
+
+summary = OrderedDict([
+    ("Answerable questions", n_ans),
+    ("Naive: evidence in top-1 chunk", naive_sup1),
+    ("Naive: evidence in top-3 chunks", naive_sup3),
+    ("Prototype: evidence in top-1 chunk", proto_sup1),
+    ("Prototype: evidence in top-3 chunks", proto_sup3),
+    ("Unanswerable questions", n_un),
+    ("Naive: correct refusals", naive_ref),
+    ("Prototype: correct refusals", proto_ref),
+    ("Naive: fully correct (answered supported@1 or refused)", naive_ok),
+    ("Prototype: fully correct (answered supported@1 or refused)", proto_ok),
+])
+
+# ---- category table --------------------------------------------------------
+cats = defaultdict(lambda: {"n": 0, "naive1": 0, "naive3": 0, "proto1": 0, "proto3": 0})
+for nr, pr in zip(naive, proto):
+    if nr["unanswerable"]:
+        continue
+    c = cats[nr["category"]]
+    c["n"] += 1
+    c["naive1"] += int(bool(nr["supported_at_1"]))
+    c["naive3"] += int(bool(nr["supported_at_3"]))
+    c["proto1"] += int(bool(pr["supported_at_1"]))
+    c["proto3"] += int(bool(pr["supported_at_3"]))
+
+lines = []
+lines.append("# NUTECH Admissions QA - preliminary retrieval evaluation\n")
+lines.append("Status: **preliminary, retrieval-only, 20 hand-written questions** (English 18, Roman Urdu 2; 2 unanswerable traps). "
+             "No LLM was used: an answer is counted *supported* when the retrieved chunk(s) contain the reference evidence. "
+             "The prototype's stopword list, query-expansion glossary, recency weight and abstention rule were tuned while looking at this "
+             "same small test set, so the prototype numbers are optimistic and must be re-checked on a held-out set from real applicant questions.\n")
+lines.append("## Headline\n")
+lines.append("| Retrieval-only metric | Naive RAG baseline | Table-aware prototype v1 |")
+lines.append("|---|---:|---:|")
+def pct(a, b): return f"{a}/{b} ({100*a/b:.1f}%)" if b else "-"
+lines.append(f"| Evidence in top-1 chunk (answerable, n={n_ans}) | {pct(naive_sup1, n_ans)} | {pct(proto_sup1, n_ans)} |")
+lines.append(f"| Evidence in top-3 chunks (answerable, n={n_ans}) | {pct(naive_sup3, n_ans)} | {pct(proto_sup3, n_ans)} |")
+lines.append(f"| Correct refusals (unanswerable, n={n_un}) | {pct(naive_ref, n_un)} | {pct(proto_ref, n_un)} |")
+lines.append(f"| Supported/refused correctly — retrieval-only score (n=20) | {pct(naive_ok, 20)} | {pct(proto_ok, 20)} |")
+lines.append("")
+lines.append("Naive baseline = flat 600-character chunks over raw extracted text, one BM25 index, no metadata, no abstention. "
+             "Prototype v1 = heading/table-aware chunks (section + one chunk per table row), a small English/Roman-Urdu expansion glossary, "
+             "a recency prior for the Fall 2027 admissions page, and a lexical-coverage + answer-type abstention rule.\n")
+
+lines.append("## Accuracy by question category (evidence in top-1 chunk)\n")
+lines.append("| Category | n | Naive top-1 | Prototype top-1 | Prototype top-3 |")
+lines.append("|---|---:|---:|---:|---:|")
+for c in CAT_ORDER:
+    if c not in cats:
+        continue
+    v = cats[c]
+    lines.append(f"| {CAT_LABEL[c]} | {v['n']} | {v['naive1']}/{v['n']} | {v['proto1']}/{v['n']} | {v['proto3']}/{v['n']} |")
+lines.append("")
+
+lines.append("## Per-question failure table\n")
+lines.append("| ID | Category | Question | Naive top-1 result | Naive failure mode | Prototype top-1 result |")
+lines.append("|---|---|---|---|---|---|")
+for nr, pr in zip(naive, proto):
+    q = nr["question"].replace("|", "/")
+    if nr["unanswerable"]:
+        nres = "answered (no refusal)"
+        pres = "refused (correct)" if pr["abstained"] else "answered (wrong)"
+    else:
+        nres = "supported" if nr["supported_at_1"] else ("only in top-3" if nr["supported_at_3"] else "missed")
+        if pr["abstained"]:
+            pres = "refused (wrong)"
+        elif pr["supported_at_1"]:
+            pres = "supported"
+        elif pr["supported_at_3"]:
+            pres = "only in top-3"
+        else:
+            pres = "missed"
+    mode = "No abstention: false answer" if nr["unanswerable"] else ("-" if nr["supported_at_1"] else NAIVE_FAILURE_MODE.get(nr["id"], "Missed"))
+    lines.append(f"| {nr['id']} | {CAT_LABEL[nr['category']]} | {q} | {nres} | {mode} | {pres} |")
+lines.append("")
+
+lines.append("## Document conflicts found in the live NUTECH sources (30 Dec 2026)\n")
+lines.append("| Item | Admissions page (Fall 2027) | Fee-structure page (UG Fee Structure 2025) | Prospectus 2026 (PDF p.67) |")
+lines.append("|---|---:|---:|---:|")
+lines.append("| Application processing fee | PKR 5,000 | PKR 3,000 | PKR 3,000 |")
+lines.append("| Admission fee (one-time) | PKR 35,000 | PKR 30,000 | PKR 30,000 |")
+lines.append("| Security deposit (refundable) | PKR 20,000 | PKR 10,000 | PKR 25,000 |")
+lines.append("| Misc. charges | PKR 7,500 | PKR 7,500 | PKR 7,500 |")
+lines.append("| Semester fee, other UG | PKR 160,000 | PKR 148,600 | PKR 148,600 |")
+lines.append("")
+lines.append("- Attested photocopies: Fall 2027 admissions page says **three** (one each for Admission, Registrar, Exam Office); Prospectus 2026 (PDF p.63) says **four** of each document.")
+lines.append("- Eligibility: web admissions page lists Engineering SSC 50% + HSSC 60%; Prospectus 2026 (PDF p.62) shows 60% + 60% for engineering and (PDF p.64) says less than 60% in SSC is ineligible for any UG programme (50% for technology).")
+lines.append("")
+lines.append("The prototype's recency prior prefers the Fall 2027 admissions page, but the correct product behaviour is to **show the date and both values** rather than silently pick one. "
+             "That conflict-aware answer layer is the next milestone; the 20-question set already includes 5 conflict probes (F1, F2, E1, DOC1, RU2).\n")
+
+(OUT / "failure_table.md").write_text("\n".join(lines), encoding="utf-8")
+(OUT / "summary_numbers.json").write_text(json.dumps({
+    "n": 20, "answerable": n_ans, "unanswerable": n_un,
+    "naive_sup1": naive_sup1, "naive_sup3": naive_sup3, "naive_refusals": naive_ref, "naive_correct": naive_ok,
+    "proto_sup1": proto_sup1, "proto_sup3": proto_sup3, "proto_refusals": proto_ref, "proto_correct": proto_ok,
+    "categories": cats,
+}, indent=2), encoding="utf-8")
+
+# ---- chart 1: by-category top-1 support ----------------------------------
+labels = [CAT_LABEL[c] for c in CAT_ORDER]
+naive_vals = [100 * cats[c]["naive1"] / cats[c]["n"] for c in CAT_ORDER]
+proto_vals = [100 * cats[c]["proto1"] / cats[c]["n"] for c in CAT_ORDER]
+ns = [cats[c]["n"] for c in CAT_ORDER]
+
+fig, ax = plt.subplots(figsize=(9.6, 4.3), dpi=200)
+x = list(range(len(labels)))
+w = 0.38
+b1 = ax.bar([i - w/2 for i in x], naive_vals, width=w, color="#B9C0CC", label="Naive flat-chunk baseline")
+b2 = ax.bar([i + w/2 for i in x], proto_vals, width=w, color="#1F4E79", label="Table-aware prototype v1")
+for bars in (b1, b2):
+    for r in bars:
+        h = r.get_height()
+        ax.text(r.get_x() + r.get_width()/2, h + 2, f"{h:.0f}%", ha="center", va="bottom", fontsize=7.5, color="#333333")
+ax.set_ylim(0, 112)
+ax.set_ylabel("Questions with evidence in top-1 chunk (%)", fontsize=9)
+ax.set_xticks(x)
+ax.set_xticklabels([f"{l}\n(n={n})" for l, n in zip(labels, ns)], fontsize=8.5)
+ax.tick_params(axis="y", labelsize=8)
+ax.spines[["top", "right"]].set_visible(False)
+ax.legend(fontsize=8.5, loc="lower center", bbox_to_anchor=(0.5, 1.01), ncol=2, frameon=False)
+ax.set_title("Preliminary retrieval evaluation: 20 hand-written questions (18 answerable + 2 unanswerable)",
+             fontsize=10.5, loc="left", pad=30)
+fig.text(0.01, 0.01, "Retrieval-only (no LLM). Evidence = reference value present in chunk(s). Hand-built test set; prototype tuned on it - preliminary. "
+         "Documents conflict (DOC1): both values appear in top-3, not top-1.",
+         fontsize=7.2, color="#555555")
+fig.tight_layout(rect=[0, 0.035, 1, 1])
+fig.savefig(OUT / "fig_category_accuracy.png", bbox_inches="tight")
+plt.close(fig)
+
+# ---- chart 2: overall ------------------------------------------------------
+fig, axes = plt.subplots(1, 2, figsize=(9.6, 3.5), dpi=200)
+ax = axes[0]
+names = ["Naive\nbaseline", "Prototype\nv1"]
+vals = [naive_ok, proto_ok]
+bars = ax.bar(names, vals, color=["#B9C0CC", "#1F4E79"], width=0.55)
+for r, v in zip(bars, vals):
+    ax.text(r.get_x() + r.get_width()/2, v + 0.4, f"{v}/20", ha="center", fontsize=11, fontweight="bold", color="#222222")
+ax.set_ylim(0, 22)
+ax.set_ylabel("Retrieval-only score (out of 20)", fontsize=9)
+ax.spines[["top", "right"]].set_visible(False)
+ax.tick_params(labelsize=9)
+ax.set_title("Retrieval-only score: evidence supported or correct refusal", fontsize=9.5, loc="left")
+
+ax = axes[1]
+cats2 = ["Top-1 evidence\n(answerable)", "Top-3 evidence\n(answerable)", "Correct refusal\n(unanswerable)"]
+nv = [100*naive_sup1/n_ans, 100*naive_sup3/n_ans, 100*naive_ref/n_un]
+pv = [100*proto_sup1/n_ans, 100*proto_sup3/n_ans, 100*proto_ref/n_un]
+x = [0, 1, 2]
+w = 0.36
+ax.bar([i - w/2 for i in x], nv, width=w, color="#B9C0CC", label="Naive")
+ax.bar([i + w/2 for i in x], pv, width=w, color="#1F4E79", label="Prototype v1")
+for i, (a, b) in enumerate(zip(nv, pv)):
+    ax.text(i - w/2, a + 2, f"{a:.0f}%", ha="center", fontsize=8)
+    ax.text(i + w/2, b + 2, f"{b:.0f}%", ha="center", fontsize=8)
+ax.set_xticks(x)
+ax.set_xticklabels(cats2, fontsize=8)
+ax.set_ylim(0, 118)
+ax.set_yticks([0, 25, 50, 75, 100])
+ax.set_ylabel("% of questions", fontsize=9)
+ax.tick_params(axis="y", labelsize=8)
+ax.spines[["top", "right"]].set_visible(False)
+ax.legend(fontsize=8, frameon=False, loc="upper left")
+ax.set_title("Retrieval quality by metric", fontsize=9.5, loc="left")
+fig.text(0.01, 0.01, "Preliminary: retrieval-only proxy, no LLM; 20 hand-written questions; prototype rule tuned on this set. Not a field result.",
+         fontsize=7.2, color="#555555")
+fig.tight_layout(rect=[0, 0.04, 1, 1])
+fig.savefig(OUT / "fig_overall.png", bbox_inches="tight")
+plt.close(fig)
+
+print(json.dumps(summary, indent=1))
+print("wrote", OUT / "failure_table.md", "and charts")
+
+
+===== FILE: build_admissions_deck.py =====
+
+"""Build the 12-slide FYP title-defence deck (+5 backup slides) for the
+NUTECH Admissions QA project from the official template.
+
+Source : FYP Defence Presentation FINAL.pptx   (official 12-slide template, untouched)
+Output : FYP Defence Presentation - Admissions QA.pptx
+
+Edit ACTIVE_MEMBERS below (3 active members: name, roll no) and re-run.
+One original member (Waseem Khan) left the group; the team is now 3 members.
+"""
+from __future__ import annotations
+
+from copy import deepcopy
+from pathlib import Path
+import json
+
+from pptx import Presentation
+from pptx.util import Inches, Pt
+from pptx.dml.color import RGBColor
+from pptx.enum.shapes import MSO_SHAPE
+from pptx.oxml.ns import qn
+from lxml import etree
+
+ROOT = Path(r"C:\.Z\Semester\Semester 7\FYP")
+SRC = ROOT / "FYP Defence Presentation FINAL.pptx"
+DST = ROOT / "AdmissionsQA" / "FYP Defence Presentation - Admissions QA.pptx"
+QA = ROOT / "AdmissionsQA" / "out"
+
+# --- Set the 3 active members here (name, roll no) ---------------------------
+# Waseem Khan left the group; verify these three before the defence.
+ACTIVE_MEMBERS = [
+    ("Muhamad Zaheer", "F23605043"),
+    ("Muhammad Mozzan", "F23605016"),
+    ("Abdullah Iftikhar", "F23605042"),
+]
+
+summary = json.loads((QA / "summary_numbers.json").read_text(encoding="utf-8"))
+ns = summary
+n_ans = ns["answerable"]
+naive_pct = 100 * ns["naive_sup1"] / n_ans
+proto_pct = 100 * ns["proto_sup1"] / n_ans
+naive3_pct = 100 * ns["naive_sup3"] / n_ans
+proto3_pct = 100 * ns["proto_sup3"] / n_ans
+
+
+def pct(a, b):
+    return 100.0 * a / b if b else 0.0
+
+
+# ---------------------------------------------------------------------------
+# Helpers that preserve the original paragraph/run formatting
+# ---------------------------------------------------------------------------
+def set_tf(tf, lines, font_size=None, bold=None, color=None, space_after=None):
+    if isinstance(lines, str):
+        lines = [lines]
+    old_ps = tf.paragraphs
+    first_p = old_ps[0]._p if old_ps else None
+    pPr = deepcopy(first_p.find(qn("a:pPr"))) if first_p is not None and first_p.find(qn("a:pPr")) is not None else None
+    rPr = None
+    for par in old_ps:
+        if par.runs:
+            r_el = par.runs[0]._r
+            found = r_el.find(qn("a:rPr"))
+            if found is not None:
+                rPr = deepcopy(found)
+                break
+    body = tf._txBody
+    for p in body.findall(qn("a:p")):
+        body.remove(p)
+    for line in lines:
+        p = etree.SubElement(body, qn("a:p"))
+        if pPr is not None:
+            p.append(deepcopy(pPr))
+        r = etree.SubElement(p, qn("a:r"))
+        if rPr is not None:
+            r.append(deepcopy(rPr))
+        t = etree.SubElement(r, qn("a:t"))
+        t.text = str(line)
+    for par in tf.paragraphs:
+        if space_after is not None:
+            par.space_after = Pt(space_after)
+        for run in par.runs:
+            if font_size is not None:
+                run.font.size = Pt(font_size)
+            if bold is not None:
+                run.font.bold = bold
+            if color is not None:
+                run.font.color.rgb = RGBColor(*color)
+
+
+def shape_by_text(slide, text, occurrence=0):
+    hits = []
+    for sh in slide.shapes:
+        if sh.has_text_frame and sh.text_frame.text.strip() == text:
+            hits.append(sh)
+    return hits[occurrence]
+
+
+def set_shape(slide, old_text, new_lines, occurrence=0, **fmt):
+    sh = shape_by_text(slide, old_text, occurrence)
+    set_tf(sh.text_frame, new_lines, **fmt)
+    return sh
+
+
+# ---------------------------------------------------------------------------
+prs = Presentation(SRC)
+slides = list(prs.slides)
+
+# ============ SLIDE 1 : Title ==============================================
+s1 = slides[0]
+set_shape(s1, "FINAL YEAR PROJECT", ["FINAL YEAR PROJECT"])
+set_shape(s1, "SolarMind", ["Admissions QA"])
+set_shape(
+    s1,
+    "An AI-Based Smart Energy Manager with Fault Detection and Secure Load Control for Solar-Powered Homes and Shops",
+    ["Table-Aware, Citation-Grounded Question Answering with Calibrated Abstention for English and Roman Urdu Administrative Documents"],
+    font_size=14,
+)
+team_shape = s1.shapes[4]
+set_tf(
+    team_shape.text_frame,
+    [
+        "Team Members",
+        *[f"{n} ({r})" for n, r in ACTIVE_MEMBERS],
+        "Supervisor: Ma'am Amna Ikram",
+        "NUTECH  |  BS Computer Science  |  Section CS23A",
+    ],
+    font_size=11.5,
+    bold=False,
+)
+
+# ============ SLIDE 2 : Roadmap ============================================
+s2 = slides[1]
+set_shape(s2, "Slides 3–11 cover the proposal; questions follow on slide 12.",
+          ["Slides 3–11 present the refined proposal; preliminary evaluation backup follows slide 12."], font_size=9)
+
+# ============ SLIDE 3 : Problem ============================================
+s3 = slides[2]
+set_shape(s3, "Wasted solar energy", ["Same questions, every season"])
+set_shape(s3, "Heavy appliances run at the wrong time, so solar power goes unused while the grid is still paid for.",
+          ["Helpline and Facebook pages are flooded with repeated questions on eligibility, fees, dates and merit."], font_size=11.5)
+set_shape(s3, "Silent system faults", ["Generic bots invent facts"])
+set_shape(s3, "Dirty panels, shading, ageing batteries and loose wires go unnoticed and steadily cut output.",
+          ["A model answering from memory can quote last year's fee or a wrong deadline, costing a student their admission."], font_size=11.5)
+set_shape(s3, "Costly, unsafe systems", ["Official sources disagree"])
+set_shape(s3, "Smart energy systems are expensive, and remote control without security invites tampering.",
+          ["Live NUTECH pages list two different UG fee tables (Fall 2027 vs 2025) and Prospectus 2026 gives a third security deposit."], font_size=11.5)
+set_shape(
+    s3,
+    "Rising electricity costs and unreliable supply push homes and shops toward solar power.\nMost small installations have no intelligence: users cannot see losses or manage loads.\nA low-cost, secure, AI-driven manager can raise savings and protect the investment.",
+    [
+        "Students ask in English and Roman Urdu ('admission fee kitni hai?'); a wrong fee or date is costly, so grounded answers matter more than coverage.",
+        "Live NUTECH sources (30 Dec 2026) disagree: Fall 2027 page (admission 35,000; semester 160,000) vs 2025 fee page (30,000; 148,600) vs Prospectus 2026.",
+        "Preliminary: a naive flat-chunk retrieval baseline answered only 5/20 hand-written test questions (retrieval-only, no LLM).",
+    ],
+    font_size=10,
+)
+
+# ============ SLIDE 4 : Aim & objectives ====================================
+s4 = slides[3]
+set_shape(s4, "Aim:  To design and build a low-cost AI energy manager that increases solar self-use, detects faults early and controls loads securely.",
+          ["Aim: Design and build a table-aware, citation-grounded question answering system for NUTECH admission documents that refuses to answer when the evidence is missing."], font_size=12)
+objs = [
+    ("Build an ESP32 unit measuring solar, battery, grid and load power", "Build a dated corpus: admission pages, fee/refund pages and Prospectus 2026"),
+    ("Train ML models to forecast solar generation and load demand", "Table-aware chunking: keep each fee, date and eligibility row intact"),
+    ("Detect faults: dirty panels, shading, battery ageing, loose wiring", "English + Roman Urdu retrieval with a domain glossary and query expansion"),
+    ("Schedule and switch non-essential loads automatically using relays", "Citation-grounded answers with document, page/section and date shown"),
+    ("Develop a mobile app for monitoring, savings, alerts and remote control", "Calibrated abstention and hand-off when documents do not support an answer"),
+    ("Secure all communication with encryption and signed commands", "Flag conflicting values across document versions; evaluate on real questions"),
+]
+for old, new in objs:
+    set_shape(s4, old, [new], font_size=11)
+
+# ============ SLIDE 5 : Existing solutions & gap ============================
+s5 = slides[4]
+set_shape(s5, "Existing Solutions and Research Gap", ["Existing Solutions and the Gap"])
+table = [sh for sh in s5.shapes if sh.has_table][0].table
+table_data = [
+    ["Existing solution", "What it offers", "Limitation"],
+    ["University website / Prospectus (manual search)", "Official dated documents; fee, merit and eligibility tables",
+     "Fees disagree across pages and versions; no table search; Roman Urdu unsupported"],
+    ["General LLM chatbots", "Fluent answers in English and Roman Urdu",
+     "Answer from memory; invent fees/dates; no citation, no refusal, no document version"],
+    ["Standard RAG pipelines", "Retrieve-then-generate from PDFs",
+     "Fixed-size chunks split fee tables; no date/version handling; no abstention; no Roman Urdu benchmark"],
+]
+for ri, row in enumerate(table_data):
+    for ci, txt in enumerate(row):
+        set_tf(table.cell(ri, ci).text_frame, [txt], font_size=8.5 if ri else 9.5, bold=(ri == 0))
+set_shape(s5, "Research Gap", ["What Is Missing Today"])
+set_shape(s5, "No affordable system combines forecast-driven load scheduling, multi-fault detection and secure remote control in one solution for small homes and shops. SolarMind closes this gap.",
+          ["Our review found no public benchmark that jointly evaluates table-aware retrieval, version-conflict disclosure, Roman Urdu support and calibrated abstention for university admission documents. Preliminary retrieval-only evidence: a naive flat-chunk baseline scored 5/20 (hand-written, tuned test set)."], font_size=10)
+
+# ============ SLIDE 6 : Proposed solution ==================================
+s6 = slides[5]
+set_shape(s6, "A low-cost AI energy manager for homes and shops that use solar power.",
+          ["Not another PDF chatbot: a reliability-focused document QA pipeline for admission tables in English and Roman Urdu."], font_size=11.5)
+cards6 = [
+    ("Measure", "Solar, battery, grid and load power in real time\nCurrent and voltage sensors\nESP32 data logging",
+     "Ingest & structure", "Official NUTECH pages + Prospectus 2026\nClean text; preserve table rows\nAttach document, page and date"),
+    ("Predict", "Forecast generation and demand with ML\nWeather and usage history\nPeak-sun scheduling",
+     "Retrieve across languages", "Section + table-row chunks, BM25\nEnglish / Roman Urdu glossary expansion\nRecency prior for Fall 2027 page"),
+    ("Control", "Switch non-essential loads using relays\nBattery-aware priorities\nManual and auto modes",
+     "Ground, cite, flag conflicts", "Answer only from retrieved evidence\nCite document, page/section and date\nShow both values when sources disagree"),
+    ("Protect", "Detect faults and secure remote access\nEarly fault alerts\nEncrypted, signed commands",
+     "Abstain & hand off", "Refuse when coverage or answer type is unsupported\nHand-off with admissions contact / office\nNo answer from model memory"),
+]
+for old_t, old_b, new_t, new_b in cards6:
+    set_shape(s6, old_t, [new_t], font_size=10.5)
+    set_shape(s6, old_b, new_b.split("\n"), font_size=9)
+set_shape(s6, "Key result: higher solar self-use, lower bills, safer and better-maintained systems.",
+          ["What makes our system different: it reads admission tables properly, shows the source and date, understands Roman Urdu, and refuses when the documents do not contain the answer."], font_size=10.5)
+
+# ============ SLIDE 7 : Workflow ============================================
+s7 = slides[6]
+set_shape(s7, "Sensors", ["Official documents"], font_size=9.5)
+set_shape(s7, "Current & voltage readings", ["Admissions page · fee page · Prospectus"], font_size=8.5)
+set_shape(s7, "ESP32 Unit", ["Ingestion"])
+set_shape(s7, "Reads data, drives relays", ["Clean, split sections & table rows, attach dates"], font_size=8.5)
+set_shape(s7, "Cloud + ML", ["Retrieval + grounding"])
+set_shape(s7, "Forecasts, fault detection", ["English / Roman Urdu query expansion · BM25 + recency"], font_size=8.5)
+set_shape(s7, "Mobile App", ["Answer or refusal"])
+set_shape(s7, "Monitoring and control", ["Citation + date + conflict flag or hand-off"], font_size=8.5)
+steps7 = [
+    ("Sensors sample solar, battery, grid and load power.", "Collect official NUTECH pages and Prospectus 2026; extract tables row by row."),
+    ("Cloud ML forecasts output and demand and checks for faults.", "Build section + table-row chunks with source and date metadata; index with BM25."),
+    ("Scheduler picks loads to run or cut based on forecast and battery.", "Expand English / Roman Urdu terms; rank chunks; prefer the newest dated source."),
+    ("ESP32 switches relays; app shows alerts and savings.", "Return cited evidence, or refuse and hand off when support is low."),
+]
+for old, new in steps7:
+    set_shape(s7, old, [new], font_size=8.5)
+for old, new in [("Measure", "Collect"), ("Analyse", "Index"), ("Decide", "Retrieve"), ("Act", "Answer or refuse")]:
+    set_shape(s7, old, [new], font_size=9.5)
+set_shape(s7, "All links between device, cloud and app are encrypted and signed.",
+          ["Prototype v1 is retrieval-only; the planned answer layer generates only from the retrieved, dated evidence (no answer from memory)."], font_size=8.5)
+
+# ============ SLIDE 8 : Scope ==============================================
+s8 = slides[7]
+set_shape(s8, "ESP32 prototype on a safe low-voltage solar setup\nML forecasting and fault detection\nRelay-based load switching\nMobile app and secure cloud link",
+          ["NUTECH UG admission documents (Fall 2027 page, fee/refund pages, Prospectus 2026)",
+           "English and Roman Urdu questions",
+           "Table-aware retrieval, citation, conflict flagging, abstention",
+           "Preliminary test set done; real applicant questions next (with permission)"], font_size=10.5)
+set_shape(s8, "High-voltage or grid-tied installation\nCertified electrical safety systems\nCommercial-scale deployment",
+          ["Admissions advice or eligibility guarantees; official notices take priority",
+           "Personal applicant data, accounts, document scanning, voice input",
+           "Other universities and non-admission topics (hostel, transport)",
+           "Future extensions (not core): room/office referral, 8-semester roadmap, orientation guidance — pending data and supervisor approval"], font_size=10.5)
+set_shape(s8, "Technical: low-cost ESP32, sensors and open ML tools\nEconomic: small hardware budget, free software\nOperational: team skills cover embedded, ML and mobile",
+          ["Technical: dated document corpus + working BM25 retrieval prototype already built (Python)",
+           "Economic: public official documents; no hardware, no paid API needed for retrieval",
+           "Operational: scope splits into 3 modules for a small 2–3 member team"], font_size=10)
+
+# ============ SLIDE 9 : Methodology & validation ===========================
+s9 = slides[8]
+set_shape(s9, "Iterative, prototype-driven development with testing at each stage.",
+          ["Build, test, improve: start from a 20-question test set and a simple baseline, then build the answer layer."], font_size=11.5)
+for old, new in zip(
+    ["Requirements", "Hardware build", "ML models", "App & cloud", "Security", "Test & demo"],
+    ["Corpus & tests", "Table-aware chunks", "Retrieval + Roman Urdu", "Abstention rule", "Answer layer", "Evaluation & report"],
+):
+    set_shape(s9, old, [new], font_size=9.5)
+set_shape(s9, "Agile sprints with weekly supervisor reviews\nPython for ML; ESP32 firmware; cross-platform app\nVersion control and documented milestones\nTest on recorded data before live hardware",
+          ["Agile sprints with weekly supervisor reviews",
+           "Python + BM25 first; no paid API needed for the retrieval baseline",
+           "Dated corpus snapshot (30 Dec 2026); version control; reproducible scripts",
+           "Answers only from retrieved, dated evidence; conflict flagging next"], font_size=9.5)
+set_shape(s9, "Forecast accuracy: MAE / RMSE vs actual output\nFault detection: precision, recall, F1-score\nSensor readings checked against a multimeter\nRelay response time and app usability tests\nSecurity checks on encryption and command signing",
+          [f"Test set: 20 questions = 18 answerable (English 16 + Roman Urdu 2) + 2 unanswerable traps",
+           f"Naive flat-chunk baseline vs table-aware prototype: fully correct {ns['naive_correct']}/20 vs {ns['proto_correct']}/20",
+           f"Top-1 evidence: {ns['naive_sup1']}/{n_ans} ({naive_pct:.0f}%) vs {ns['proto_sup1']}/{n_ans} ({proto_pct:.0f}%); top-3: {ns['naive_sup3']}/{n_ans} vs {ns['proto_sup3']}/{n_ans}",
+           f"Correct refusals on unanswerable: {ns['naive_refusals']}/2 vs {ns['proto_refusals']}/2",
+           "Preliminary test results on our own 20 questions; real applicant questions next"], font_size=9)
+
+# ============ SLIDE 10 : Timeline ==========================================
+s10 = slides[9]
+timeline = [
+    ("Requirements & design", "Corpus, 20-question test set & proposal"),
+    ("Hardware prototype", "Naive baseline + table-aware retrieval"),
+    ("Data collection & ML models", "Roman Urdu glossary + abstention rule"),
+    ("Mobile app & cloud", "Answer layer with citations & dates"),
+    ("Security implementation", "Conflict flags + human hand-off"),
+    ("Testing & validation", "Held-out real-question evaluation"),
+    ("Report & final demo", "Final report + live demo"),
+]
+for old, new in timeline:
+    set_shape(s10, old, [new], font_size=9)
+milestone_shape = [sh for sh in s10.shapes if sh.has_text_frame and sh.text_frame.text.strip().startswith("Milestones:")][0]
+set_tf(milestone_shape.text_frame,
+       ["Milestones:  M1 corpus + test set ready (31 Dec 2026)  ·  M3 prototype v1 validated  ·  M5 citation-grounded answer layer  ·  M7 held-out evaluation  ·  M8 final report & demo"], font_size=8.5)
+
+# ============ SLIDE 11 : Resources/Risks/Roles/Deliverables ================
+s11 = slides[10]
+set_shape(s11, "ESP32, current/voltage sensors, relays, small solar panel and battery\nPython ML stack, cloud hosting, mobile SDK\nPublic weather and solar datasets",
+          ["Official NUTECH pages (admissions Fall 2027, fee structure, refund policy) + Prospectus 2026",
+           "Python (BM25, matplotlib); 8 web pages + 159-page prospectus (30 Dec 2026); no hardware",
+           "Admissions office contact for questions and permission (later milestone)"], font_size=10)
+set_shape(s11, "Sensor noise: calibrate and filter data\nLimited real data: use public datasets plus own logs\nSchedule slip: weekly reviews, prioritised features\nSafety: low-voltage prototype only",
+          ["Documents change: snapshot dates, recency prior, show conflicting values",
+           "Small hand-built test set: collect real applicant questions, held-out evaluation",
+           "Hallucination risk: answer only from retrieved evidence; abstain when unsupported",
+           "Roman Urdu variety: glossary expansion + separate evaluation; weekly reviews"], font_size=9.5)
+set_shape(s11, "Abdullah Iftikhar: [Team Leader + Hardware]\nMuhammad Shoaib Khan: [ML Engineering for forecasting]\nMuhammad Moazzan: [Fault Detection and Testing of app]\nMuhammad Zaheer: [Mobile App and Cloud]",
+          [f"{ACTIVE_MEMBERS[0][0]}: Data, documents & table-aware chunking",
+           f"{ACTIVE_MEMBERS[1][0]}: Retrieval, Roman Urdu & evaluation",
+           f"{ACTIVE_MEMBERS[2][0]}: Generation, UI & demo"], font_size=9.5)
+set_shape(s11, "Hardware prototype (ESP32, sensors, relays)\nTrained forecasting and fault models\nMobile app and secure communication\nFinal report and live demonstration",
+          ["Document pipeline + dated corpus snapshot",
+           "Table-aware retrieval with English / Roman Urdu support",
+           "Citation-grounded answer layer with refusal + conflict flags",
+           "Evaluation report and final live demonstration"], font_size=9.5)
+
+# ============ SLIDE 12 : Thank you =========================================
+s12 = slides[11]
+set_shape(s12, "Questions and feedback are welcome.",
+          ["Questions and feedback are welcome. Preliminary evaluation details in backup slides 13–17."], font_size=13)
+set_shape(s12, "SolarMind", ["Admissions QA"])
+
+# ============ BACKUP SLIDES 13-17 ==========================================
+CONTENT_LAYOUT = prs.slide_layouts.get_by_name("CONTENT") or prs.slide_layouts[1]
+NAVY = RGBColor(0x14, 0x21, 0x3D)
+ORANGE = RGBColor(0xE0, 0x8A, 0x1E)
+GREY = RGBColor(0x55, 0x5F, 0x6D)
+
+
+def add_backup_slide(title):
+    sl = prs.slides.add_slide(CONTENT_LAYOUT)
+    for ph in list(sl.placeholders):
+        ph._element.getparent().remove(ph._element)
+    tb = sl.shapes.add_textbox(Inches(0.5), Inches(0.30), Inches(9.0), Inches(0.55))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    p = tf.paragraphs[0]
+    r = p.add_run()
+    r.text = title
+    r.font.name = "Georgia"
+    r.font.size = Pt(23)
+    r.font.bold = True
+    r.font.color.rgb = NAVY
+    bar = sl.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0.5), Inches(0.95), Inches(0.9), Inches(0.05))
+    bar.fill.solid()
+    bar.fill.fore_color.rgb = ORANGE
+    bar.line.fill.background()
+    return sl
+
+
+def add_textbox(sl, x, y, w, h, text, size=11, bold=False, color=GREY):
+    tb = sl.shapes.add_textbox(Inches(x), Inches(y), Inches(w), Inches(h))
+    tf = tb.text_frame
+    tf.word_wrap = True
+    tf.margin_left = Inches(0.02)
+    tf.margin_right = Inches(0.02)
+    tf.margin_top = Inches(0.0)
+    tf.margin_bottom = Inches(0.0)
+    lines = text if isinstance(text, list) else [text]
+    for i, line in enumerate(lines):
+        p = tf.paragraphs[0] if i == 0 else tf.add_paragraph()
+        p.space_after = Pt(3)
+        r = p.add_run()
+        r.text = line
+        r.font.size = Pt(size)
+        r.font.bold = bold
+        r.font.color.rgb = color
+        r.font.name = "Calibri"
+    return tb
+
+
+def add_table(sl, x, y, w, h, data, col_widths=None, font_size=9, header_size=9.5):
+    rows, cols = len(data), len(data[0])
+    shape = sl.shapes.add_table(rows, cols, Inches(x), Inches(y), Inches(w), Inches(h))
+    tbl = shape.table
+    if col_widths:
+        for i, cw in enumerate(col_widths):
+            tbl.columns[i].width = Inches(cw)
+    for ri, row in enumerate(data):
+        for ci, txt in enumerate(row):
+            cell = tbl.cell(ri, ci)
+            cell.text = ""
+            tf = cell.text_frame
+            tf.word_wrap = True
+            p = tf.paragraphs[0]
+            r = p.add_run()
+            r.text = txt
+            r.font.size = Pt(header_size if ri == 0 else font_size)
+            r.font.bold = (ri == 0)
+            r.font.name = "Calibri"
+            r.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF) if ri == 0 else NAVY
+            if ri == 0:
+                cell.fill.solid()
+                cell.fill.fore_color.rgb = NAVY
+            else:
+                cell.fill.solid()
+                cell.fill.fore_color.rgb = RGBColor(0xF2, 0xF5, 0xF9) if ri % 2 == 0 else RGBColor(0xFF, 0xFF, 0xFF)
+    return shape
+
+
+# --- Backup 13: accuracy by category ---------------------------------------
+b13 = add_backup_slide("Backup: Evaluation Accuracy by Category")
+pic = b13.shapes.add_picture(str(QA / "fig_category_accuracy.png"), Inches(0.5), Inches(1.05), width=Inches(8.6))
+pic_h = pic.height / 914400
+add_textbox(
+    b13, 0.55, 1.05 + pic_h + 0.05, 9.0, 0.55,
+    ["Naive top-1 hits 0–50% on fee tables, dates, merit, scholarship, refunds and Roman Urdu; table-aware prototype v1 reaches 100% in these categories.",
+     "Documents is 0% top-1 for both: the 'three vs four photocopies' conflict surfaces only in top-3 (18/18 answerable questions supported in top-3)."],
+    size=9.5, color=NAVY,
+)
+
+# --- Backup 14: overall result ---------------------------------------------
+b14 = add_backup_slide("Backup: Preliminary Evaluation - Overall Result")
+pic = b14.shapes.add_picture(str(QA / "fig_overall.png"), Inches(0.45), Inches(1.08), width=Inches(9.1))
+pic_h = pic.height / 914400
+add_textbox(
+    b14, 0.55, 1.08 + pic_h + 0.06, 9.0, 0.6,
+    [f"Retrieval-only, 20 hand-written questions (18 answerable + 2 unanswerable). Fully correct: naive baseline {ns['naive_correct']}/20 vs prototype v1 {ns['proto_correct']}/20.",
+     "No LLM in either system: 'supported' = reference evidence present in the retrieved chunk(s). Prototype rules were tuned on this same test set — preliminary and optimistic; real applicant questions next."],
+    size=9.5, color=NAVY,
+)
+
+# --- Backup 15: live document conflicts ------------------------------------
+b15 = add_backup_slide("Backup: Live NUTECH Fee Conflicts")
+add_textbox(b15, 0.55, 1.05, 9.0, 0.3, "Undergraduate fee tables as found on 30 Dec 2026 (the conflict is the motivation):", size=10.5, bold=True, color=NAVY)
+add_table(
+    b15, 0.55, 1.42, 9.0, 2.55,
+    [
+        ["Fee item (PKR)", "Admissions page (Fall 2027)", "Fee-structure page (UG Fee Structure 2025)", "Prospectus 2026 (PDF p.67)"],
+        ["Application processing", "5,000", "3,000", "3,000"],
+        ["Admission (one-time)", "35,000", "30,000", "30,000"],
+        ["Security deposit (refundable)", "20,000", "10,000", "25,000"],
+        ["Misc. charges", "7,500", "7,500", "7,500"],
+        ["Semester fee, other UG", "160,000", "148,600", "148,600"],
+        ["Semester fee, BET Civil", "92,500", "92,500", "92,500"],
+    ],
+    col_widths=[1.8, 2.2, 2.7, 2.3], font_size=9, header_size=8.5,
+)
+add_textbox(
+    b15, 0.55, 4.12, 9.0, 1.1,
+    ["Other conflicts: required attested photocopies = three (admissions page) vs four (Prospectus 2026, PDF p.63).",
+     "Eligibility: admissions page lists Engineering SSC 50% + HSSC 60%; Prospectus p.62 shows 60% + 60% for engineering and p.64 says <60% SSC is ineligible for any UG programme (50% for technology).",
+     "Design response: every chunk carries a document + date; answers must cite the source, prefer the newest dated page, and show both values when sources disagree."],
+    size=9.5, color=NAVY,
+)
+
+# --- Backup 16: test set, metrics & limitations ----------------------------
+b16 = add_backup_slide("Backup: Test Set, Metrics & Limitations")
+add_textbox(b16, 0.55, 1.08, 4.35, 4.2, [
+    "Test set (20 hand-written questions, 30 Dec 2026)",
+    "• Fee tables: 4 questions (one multi-row sum; two version-conflict probes)",
+    "• Dates: 3 questions (NUET-1, NUET-2 deadline, merit list)",
+    "• Eligibility: 2 (BS CS marks; DAE holder eligibility)",
+    "• Merit: 2 (weightage formula; 80/75/70 calculation)",
+    "• Scholarship: 1 · Documents: 1 (conflict) · Refund: 2 · Programme: 1",
+    "• Roman Urdu: 2 ('...kitne marks chahiye?', 'Admission fee kitni hai?')",
+    "• Unanswerable traps: 2 (hostel fee, Rawalpindi bus service)",
+], size=9.5, color=NAVY)
+add_textbox(b16, 5.1, 1.08, 4.45, 4.2, [
+    "Metrics",
+    "• Supported@1 / @3: all reference values present in the top-1 / top-3 chunks",
+    "• Citation@1: top-1 chunk comes from the expected document",
+    "• Correct refusal: system abstains on the two unanswerable questions",
+    "• Fully correct: supported@1, or correct refusal for unanswerable",
+    "",
+    "Limitations (stated on purpose)",
+    "• Retrieval-only: no LLM was used in this evaluation; 'supported' is evidence presence, not a generated answer.",
+    "• 20 hand-written questions; reference answers written by the team from the live pages.",
+    "• Prototype stopword list, glossary, recency weight and abstention rule were tuned on this test set, so 18/20 is optimistic.",
+    "• Single snapshot of the documents (30 Dec 2026); pages can change.",
+], size=9, color=NAVY)
+
+# --- Backup 17: naive failure examples -------------------------------------
+b17 = add_backup_slide("Backup: Why the Naive Baseline Fails (Examples)")
+add_table(
+    b17, 0.45, 1.02, 9.2, 4.10,
+    [
+        ["ID", "Question (short)", "Naive top-1 result", "Prototype v1 top-1 result"],
+        ["F1", "Application processing fee, Fall 2027?", "Boilerplate chunk; fee table split (miss)", "Fee Structure: PKR 5,000 (supported)"],
+        ["F3", "Total first-semester cost, BS AI?", "Stale 2025/PG fee table (miss)", "Fall 2027 fee table rows (supported)"],
+        ["D1", "When is NUET-1?", "Prospectus admissions text (miss)", "NUET-1 row: 03 Jan 2027 (supported)"],
+        ["M1", "How is merit calculated?", "Boilerplate chunk (miss)", "Merit Criteria table (supported)"],
+        ["S1", "Who gets the Talent Scholarship?", "Scholarships page without rule (miss)", "Scholarship rule (supported)"],
+        ["R1", "Refund within 10 days?", "Wrong refund row, 30/31 days (miss)", "10th-day row: 100% refund (supported)"],
+        ["DOC1", "How many attested copies?", "Merit chunk; documents missed; no conflict", "Only in top-3: three vs four"],
+        ["U1", "Monthly hostel fee?", "Answers from a hostel facilities page (no abstention)", "Refused + hand-off (correct)"],
+        ["RU2", "Admission fee kitni hai?", "Refund page returned; stale fee (miss)", "Fall 2027 fee: PKR 35,000 (supported)"],
+    ],
+    col_widths=[0.55, 2.15, 3.25, 3.25], font_size=8.5, header_size=8.5,
+)
+
+prs.save(DST)
+
+# --- post-process: replace template branding ("SolarMind") in layout/metadata
+import re
+import shutil
+import zipfile
+
+tmp = DST.with_suffix(".tmp.pptx")
+with zipfile.ZipFile(DST, "r") as zin, zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as zout:
+    for item in zin.infolist():
+        data = zin.read(item.filename)
+        if item.filename.endswith(".xml"):
+            xml = data.decode("utf-8", errors="ignore")
+            if "SolarMind" in xml:
+                xml = xml.replace("SolarMind", "Admissions QA")
+                data = xml.encode("utf-8")
+        zout.writestr(item, data)
+shutil.move(tmp, DST)
+print("saved:", DST, "slides:", len(prs.slides))

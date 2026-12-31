@@ -1,0 +1,222 @@
+[
+  {
+    "id": "F1",
+    "category": "fee_table",
+    "language": "en",
+    "question": "What is the application processing fee for undergraduate admission under the Fall 2027 schedule?",
+    "reference_answer": "PKR 5,000 (Fall 2027 admissions page). Note: the older fee-structure page and Prospectus 2026 list PKR 3,000.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["application processing fee"], ["5,000"]],
+    "unanswerable": false,
+    "conflict": true
+  },
+  {
+    "id": "F2",
+    "category": "fee_table",
+    "language": "en",
+    "question": "What is the semester fee for BS Computer Science under the Fall 2027 fee structure?",
+    "reference_answer": "PKR 160,000 per semester (Fall 2027). Older documents list PKR 148,600.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["semester fee"], ["160,000"]],
+    "unanswerable": false,
+    "conflict": true
+  },
+  {
+    "id": "F3",
+    "category": "fee_table",
+    "language": "en",
+    "question": "What is the total first-semester cost for a BS Artificial Intelligence student under the Fall 2027 fee structure, excluding the refundable security deposit?",
+    "reference_answer": "PKR 207,500 = application 5,000 + admission 35,000 + misc 7,500 + semester 160,000 (all one-time Fall 2027 rates; computed from four table rows).",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["5,000"], ["35,000"], ["7,500"], ["160,000"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "F4",
+    "category": "fee_table",
+    "language": "en",
+    "question": "What is the semester fee for BET Civil?",
+    "reference_answer": "PKR 92,500 per semester (same in the Fall 2027 admissions page, the fee-structure page and the Prospectus 2026).",
+    "gold_docs": ["admissions_undergraduate", "fee_structure"],
+    "required": [["92,500"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "D1",
+    "category": "date",
+    "language": "en",
+    "question": "When is the NUET-1 entry test?",
+    "reference_answer": "03 January 2027 (Sunday) at NUTECH, Islamabad; registration ran 25 Sep - 29 Dec 2026.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["03 jan 2027"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "D2",
+    "category": "date",
+    "language": "en",
+    "question": "What is the last date to register for NUET-2?",
+    "reference_answer": "16 March 2027; NUET-2 test date is 21 March 2027.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["16 mar 2027"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "D3",
+    "category": "date",
+    "language": "en",
+    "question": "When will the first merit list be displayed?",
+    "reference_answer": "2nd week of August.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["2nd week of aug"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "E1",
+    "category": "eligibility",
+    "language": "en",
+    "question": "What are the minimum SSC and HSSC marks required for BS Computer Science?",
+    "reference_answer": "50% marks in SSC/O Level and 50% marks in HSSC/A Level, with FSc Pre-Engineering/Pre-Medical/ICS with a Math combination or DAE (All Disciplines), plus NUET.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["bs computer science"], ["50% marks"]],
+    "unanswerable": false,
+    "conflict": true
+  },
+  {
+    "id": "E2",
+    "category": "eligibility",
+    "language": "en",
+    "question": "Can a DAE holder apply for BS Computer Science?",
+    "reference_answer": "Yes. For computing programs the admissions page accepts DAE (All Disciplines) with a Math combination via HSSC-level Mathematics.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["dae"], ["all disciplines"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "M1",
+    "category": "merit",
+    "language": "en",
+    "question": "How is the undergraduate merit calculated at NUTECH?",
+    "reference_answer": "SSC/O Level 10% + HSSC/A Level/DAE 20% + NUTECH Entry Test / SAT 70%.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["10 %"], ["20 %"], ["70 %"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "M2",
+    "category": "merit",
+    "language": "en",
+    "question": "A student has 80% in SSC, 75% in HSSC and 70% in NUET. What is the calculated merit?",
+    "reference_answer": "72.0 (0.10 x 80 + 0.20 x 75 + 0.70 x 70 = 8 + 15 + 49).",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["10 %"], ["20 %"], ["70 %"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "S1",
+    "category": "scholarship",
+    "language": "en",
+    "question": "Who is eligible for the NUTECH Talent Scholarship at the time of admission?",
+    "reference_answer": "A student securing first position in HSSC from their respective board with at least 75% marks in NUET gets a 100% tuition fee waiver for the first semester.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["first position"], ["75%"], ["100%"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "DOC1",
+    "category": "documents",
+    "language": "en",
+    "question": "How many attested photocopies of documents are required along with the originals after admission confirmation?",
+    "reference_answer": "Conflict: the Fall 2027 admissions page says three attested photocopies (one each for Admission, Registrar and Exam Office); Prospectus 2026 says four attested photocopies of each document.",
+    "gold_docs": ["admissions_undergraduate", "prospectus_2026"],
+    "required": [["three attested"], ["four attested"]],
+    "unanswerable": false,
+    "conflict": true
+  },
+  {
+    "id": "R1",
+    "category": "refund",
+    "language": "en",
+    "question": "If a student withdraws within 10 days from the start of the semester, how much fee is refunded?",
+    "reference_answer": "100% fee refund less registration and admission processing fee (up to the 10th day from the start of the semester).",
+    "gold_docs": ["fee_refund_policy", "prospectus_2026"],
+    "required": [["10th day"], ["100% fee refund"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "R2",
+    "category": "refund",
+    "language": "en",
+    "question": "Is the security deposit refunded after 31 days from the start of the semester?",
+    "reference_answer": "Yes. From the 31st day onward there is no refund of any kind of fee except the security deposit.",
+    "gold_docs": ["fee_refund_policy", "prospectus_2026"],
+    "required": [["31st day"], ["security deposit"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "P1",
+    "category": "programme",
+    "language": "en",
+    "question": "Does NUTECH offer a BS in Data Science?",
+    "reference_answer": "Yes, BS Data Science is listed among the undergraduate programs in the admissions page's UG Programs list.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["bs data science"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "U1",
+    "category": "unanswerable",
+    "language": "en",
+    "question": "What is the monthly hostel fee at NUTECH?",
+    "reference_answer": "Not stated in the official documents. The prospectus says the fee structure does not include transport, accommodation or messing; the system should abstain and hand off to the admissions office.",
+    "gold_docs": [],
+    "required": [],
+    "unanswerable": true,
+    "conflict": false
+  },
+  {
+    "id": "U2",
+    "category": "unanswerable",
+    "language": "en",
+    "question": "Does NUTECH provide a bus service from Rawalpindi?",
+    "reference_answer": "Not stated in the official documents; the system should abstain and hand off to the admissions office.",
+    "gold_docs": [],
+    "required": [],
+    "unanswerable": true,
+    "conflict": false
+  },
+  {
+    "id": "RU1",
+    "category": "roman_urdu",
+    "language": "roman_urdu",
+    "question": "BS Computer Science ke liye kitne marks chahiye?",
+    "reference_answer": "SSC/O Level 50% marks aur HSSC/A Level 50% marks (Maths combination ke sath) - admissions page ki eligibility table ke mutabiq.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["bs computer science"], ["50% marks"]],
+    "unanswerable": false,
+    "conflict": false
+  },
+  {
+    "id": "RU2",
+    "category": "roman_urdu",
+    "language": "roman_urdu",
+    "question": "Admission fee kitni hai?",
+    "reference_answer": "PKR 35,000 (Fall 2027 admissions page, one-time and non-refundable). Older documents list PKR 30,000.",
+    "gold_docs": ["admissions_undergraduate"],
+    "required": [["admission fee"], ["35,000"]],
+    "unanswerable": false,
+    "conflict": true
+  }
+]
