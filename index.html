@@ -3,12 +3,16 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" />
     <title>NUTECH Admissions QA Evaluation Workbench</title>
     <meta name="description" content="Structure-aware retrieval evaluation workbench comparing a naive flat-chunk BM25 baseline against a prototype using section/page and hand-curated row chunks, a Roman Urdu glossary and rule-based refusal on NUTECH admissions documents." />
     <meta property="og:title" content="NUTECH Admissions QA Evaluation Workbench" />
-    <meta property="og:description" content="Preliminary retrieval-only evaluation comparing naive flat-chunk BM25 against structure-aware chunking with Roman Urdu query expansion, recency weighting and a rule-based refusal gate. No LLM generation in current v1." />
+    <meta property="og:description" content="Preliminary retrieval-only evaluation comparing naive flat-chunk BM25 against structure-aware chunking with Roman Urdu query expansion, recency weighting and a rule-based refusal gate. Optional Groq-written answers cite the retrieved evidence and are not part of the evaluation." />
   </head>
-  <body class="bg-slate-50 text-slate-900 antialiased">
+  <body class="antialiased">
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
   </body>

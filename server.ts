@@ -9,6 +9,7 @@ import {
   runEvaluation,
   runLiveQuery,
 } from './server/evalEngine.js';
+import { AnswerError, answerQuestion, getAnswerStatus } from './server/answer.js';
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
@@ -55,6 +56,30 @@ app.post('/api/query', (req, res) => {
   } catch (err) {
     console.error('Error running live query:', err);
     res.status(500).json({ error: 'Failed to run retrieval query.' });
+  }
+});
+
+app.get('/api/answer/status', (_req, res) => {
+  res.json(getAnswerStatus());
+});
+
+app.post('/api/answer', async (req, res) => {
+  const question = typeof req.body?.question === 'string' ? req.body.question.trim() : '';
+  if (!question || question.length > 500) {
+    res.status(400).json({ code: 'bad_question', error: 'Please ask a question of 1 to 500 characters.' });
+    return;
+  }
+  try {
+    const threshold = clampNumber(req.body?.threshold, 0.35, 0, 1);
+    const recencyWeight = clampNumber(req.body?.recencyWeight, 1.2, 0.5, 3);
+    res.json(await answerQuestion(question, threshold, recencyWeight));
+  } catch (err) {
+    if (err instanceof AnswerError) {
+      res.status(err.status).json({ code: err.code, error: err.message });
+      return;
+    }
+    console.error('Error generating answer:', err);
+    res.status(500).json({ code: 'internal', error: 'Failed to generate an answer.' });
   }
 });
 

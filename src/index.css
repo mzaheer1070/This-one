@@ -1,1 +1,124 @@
 @import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Outfit", "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  --color-ink: #0e0a26;
+  --color-pink-glow: #e83e8c;
+  --color-accent: #6a3df0;
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+    scroll-padding-top: 6rem;
+  }
+  body {
+    background: #fff;
+    color: var(--color-ink);
+  }
+  button,
+  select {
+    cursor: pointer;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .glass {
+    background: rgb(255 255 255 / 0.82);
+    border: 1px solid rgb(106 61 240 / 0.14);
+    border-radius: 1.75rem;
+    box-shadow: 0 24px 60px -28px rgb(76 40 190 / 0.32);
+  }
+  /* Only for glass that overlaps other content: the nav bar and search box. */
+  .glass-blur {
+    backdrop-filter: blur(22px) saturate(150%);
+  }
+  .glass-inset {
+    background: #f8f6ff;
+    border: 1px solid rgb(106 61 240 / 0.12);
+    border-radius: 1.1rem;
+  }
+  .btn-glow {
+    background: linear-gradient(100deg, #6a3df0, #a832d8 50%, #d92b7c);
+    color: #fff;
+    border-radius: 999px;
+    font-weight: 600;
+    box-shadow: 0 12px 30px -10px rgb(192 77 240 / 0.8);
+    transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+  }
+  .btn-glow:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 18px 36px -10px rgb(255 95 162 / 0.8);
+  }
+  .btn-glow:disabled {
+    opacity: 0.55;
+  }
+  .text-gradient {
+    background: linear-gradient(95deg, #6a3df0, #d92b7c 55%, #e8590c);
+    background-clip: text;
+    color: transparent;
+  }
+  .data-table {
+    width: 100%;
+    text-align: left;
+    font-size: 0.8125rem;
+  }
+  .data-table th {
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    color: rgb(14 10 38 / 0.72);
+    white-space: nowrap;
+  }
+  .data-table td {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid rgb(14 10 38 / 0.09);
+    vertical-align: top;
+  }
+}
+
+/* Glossy 3D spheres in the hero. */
+.orb {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  animation: float 9s ease-in-out infinite alternate;
+}
+.orb-pink {
+  background: radial-gradient(circle at 32% 26%, #ffe3ef 0%, #ff8fc0 20%, #e23f8b 55%, #6d1463 100%);
+  box-shadow: 0 30px 60px -18px rgb(226 63 139 / 0.7);
+}
+.orb-peach {
+  background: radial-gradient(circle at 32% 26%, #fff3e2 0%, #ffc28e 24%, #f57f4d 60%, #97304b 100%);
+  box-shadow: 0 24px 44px -14px rgb(245 127 77 / 0.65);
+  animation-delay: -4s;
+}
+.orb-violet {
+  background: radial-gradient(circle at 32% 26%, #efe9ff 0%, #a893ff 22%, #6840f2 58%, #23107a 100%);
+  box-shadow: 0 24px 44px -14px rgb(104 64 242 / 0.75);
+  animation-delay: -6s;
+}
+@keyframes float {
+  to {
+    transform: translateY(-16px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .orb,
+  .animate-pulse {
+    animation: none;
+  }
+  .btn-glow,
+  .btn-glow:hover:not(:disabled) {
+    transition: none;
+    transform: none;
+  }
+}
