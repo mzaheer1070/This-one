@@ -4,7 +4,6 @@ import {
   CAT_LABEL,
   CAT_ORDER,
   CONFLICTS_META,
-  DOCUMENT_CONFLICTS,
   createEngineState,
   runEvaluationWithState,
   runLiveQueryWithState,
@@ -14,7 +13,7 @@ import {
   type LiveQueryResult,
 } from '../src/lib/evalCore.js';
 
-export { CAT_LABEL, CAT_ORDER, CONFLICTS_META, DOCUMENT_CONFLICTS };
+export { CAT_LABEL, CAT_ORDER, CONFLICTS_META };
 
 const ROOT_DIR = process.cwd();
 const EXT_DIR = path.join(ROOT_DIR, 'extracted');

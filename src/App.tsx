@@ -12,15 +12,14 @@ import {
 } from 'lucide-react';
 
 import AnswerCard from './components/AnswerCard';
+import FactTable from './components/FactTable';
 import {
   CAT_LABEL,
   CAT_ORDER,
-  CONFLICTS_META,
   CORPUS_DOC_NAMES,
   createEngineState,
   runEvaluationWithState,
   runLiveQueryWithState,
-  type ConflictRecord,
   type EngineState,
   type EvalQuestion,
   type EvalResult,
@@ -32,13 +31,6 @@ import {
 interface EvalResponse extends EvalResult {
   cat_order: string[];
   cat_label: Record<string, string>;
-}
-
-interface ConflictsResponse {
-  date_audited: string;
-  note: string;
-  conflicts: ConflictRecord[];
-  extra_notes: string[];
 }
 
 interface CorpusDocMeta {
@@ -71,6 +63,8 @@ const FIGURES = [
   { src: './assets/fig_category_accuracy.png', title: 'Accuracy by category (saved figure)', wide: false },
   { src: './assets/admissions_qa_system_workflow.png', title: 'System workflow', wide: true },
 ];
+
+const DEFAULT_THRESHOLD = 0.35;
 
 type Tone = 'good' | 'warn' | 'bad' | 'neutral';
 
@@ -127,14 +121,6 @@ function ScoreBar({ value, total, className }: { value: number; total: number; c
   );
 }
 
-/** True when the Fall 2027 page differs from both older sources, ignoring their USD equivalents. */
-function sourcesDiffer(c: ConflictRecord): boolean {
-  const withoutUsd = (v: string) => v.replace(/ \(USD.*\)/, '');
-  return (
-    c.admissions_fall_2027 !== withoutUsd(c.fee_structure_2025) &&
-    c.admissions_fall_2027 !== withoutUsd(c.prospectus_2026)
-  );
-}
 
 const LONG_TEXT = 420;
 
@@ -170,7 +156,7 @@ function HitCard({ hit, id, highlight = false }: { hit: QueryHit; id?: string; h
 
 export default function App() {
   const [tab, setTab] = useState<TabKey>('inspector');
-  const [threshold, setThreshold] = useState(0.35);
+  const [threshold, setThreshold] = useState(DEFAULT_THRESHOLD);
   const [recencyWeight, setRecencyWeight] = useState(1.2);
 
   // Client-side engine state (works on both AI Studio and static GitHub Pages)
@@ -188,8 +174,7 @@ export default function App() {
   const [evalLoading, setEvalLoading] = useState(true);
   const [catFilter, setCatFilter] = useState('all');
 
-  // Conflicts & corpus state
-  const [conflictsData] = useState<ConflictsResponse>(CONFLICTS_META);
+  // Corpus state
   const [docsList, setDocsList] = useState<CorpusDocMeta[]>([]);
   const [selectedDoc, setSelectedDoc] = useState<string | null>(null);
 
@@ -285,7 +270,10 @@ export default function App() {
     if (queryInput.trim()) runQuery(queryInput, threshold, recencyWeight);
   };
 
-  const relatedConflicts = queryResult?.potential_conflicts.filter(sourcesDiffer) ?? [];
+  const askedConflicts = queryResult?.compared_facts.filter((f) => f.status === 'conflict') ?? [];
+  const askedAgreements = queryResult?.compared_facts.filter((f) => f.status === 'agree') ?? [];
+  const allConflicts = engineState?.comparedFacts.filter((f) => f.status === 'conflict') ?? [];
+  const allAgreements = engineState?.comparedFacts.filter((f) => f.status === 'agree') ?? [];
 
   const paramPanel = (
     <section className="glass flex flex-col gap-5 p-6 lg:flex-row lg:items-center" aria-label="Prototype settings">
@@ -429,42 +417,35 @@ export default function App() {
               <>
                 <AnswerCard
                   result={queryResult}
-                  threshold={threshold}
-                  recencyWeight={recencyWeight}
                   autoAnswer={userAsked}
+                  defaultThreshold={DEFAULT_THRESHOLD}
+                  onUseDefaultThreshold={() => {
+                    setThreshold(DEFAULT_THRESHOLD);
+                    runQuery(queryResult.question, DEFAULT_THRESHOLD);
+                  }}
                 />
 
-                {relatedConflicts.length > 0 && (
+                {askedConflicts.length > 0 && (
                   <section className="glass p-6 sm:p-8">
                     <h2 className="flex items-center gap-2 font-display text-xl font-semibold">
                       <Scale className="h-5 w-5 text-accent" aria-hidden /> Official sources disagree here
                     </h2>
-                    <p className="mt-1 text-sm text-ink/80">
-                      From the manual audit of {conflictsData.date_audited}, matched to this question by keyword.
+                    <p className="mb-4 mt-1 text-sm text-ink/80">
+                      Found automatically by comparing the documents. The newest source is highlighted. Confirm with the
+                      Admissions Office before you pay or apply.
                     </p>
-                    <div className="relative mt-4 overflow-x-auto">
-                      <table className="data-table">
-                        <thead>
-                          <tr>
-                            <th>Item</th>
-                            <th>Admissions (Fall 2027)</th>
-                            <th>Fee page (2025)</th>
-                            <th>Prospectus 2026</th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {relatedConflicts.map((c) => (
-                            <tr key={c.item}>
-                              <td className="font-semibold">{c.item}</td>
-                              <td className="font-semibold text-accent">{c.admissions_fall_2027}</td>
-                              <td className="text-ink/80">{c.fee_structure_2025}</td>
-                              <td className="text-ink/80">{c.prospectus_2026}</td>
-                            </tr>
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
+                    <FactTable facts={askedConflicts} />
                   </section>
+                )}
+
+                {askedAgreements.length > 0 && (
+                  <p className="flex items-start gap-2 px-2 text-sm text-ink/80">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-700" aria-hidden />
+                    <span>
+                      Official sources agree on:{' '}
+                      {askedAgreements.map((f) => `${f.item} (${f.sources[0].display})`).join('; ')}
+                    </span>
+                  </p>
                 )}
 
                 {paramPanel}
@@ -711,54 +692,28 @@ export default function App() {
         {tab === 'conflicts' && (
           <>
             <PageTitle title="Where the sources disagree">
-              Found by hand in live NUTECH sources on {conflictsData.date_audited}. The prototype favours the Fall 2027
-              admissions page. It does not yet detect conflicts by itself.
+              Found automatically by comparing fees, marks, dates, refunds and document rules across the official
+              documents. It covers facts that at least two documents state. The newest source is highlighted.
             </PageTitle>
 
-            <section className="glass overflow-hidden">
-              <div className="relative overflow-x-auto p-2 sm:p-4">
-                <table className="data-table">
-                  <thead>
-                    <tr>
-                      <th>Item</th>
-                      <th>Admissions page (Fall 2027)</th>
-                      <th>Fee page (2025)</th>
-                      <th>Prospectus 2026</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {conflictsData.conflicts.map((c) => {
-                      const differs = sourcesDiffer(c);
-                      return (
-                        <tr key={c.item}>
-                          <td className="font-semibold">{c.item}</td>
-                          <td className="font-semibold text-accent">{c.admissions_fall_2027}</td>
-                          <td className="text-ink/80">{c.fee_structure_2025}</td>
-                          <td className="text-ink/80">{c.prospectus_2026}</td>
-                          <td>
-                            {differs ? (
-                              <Badge tone="bad">
-                                <XCircle className="h-3.5 w-3.5" aria-hidden /> Conflict
-                              </Badge>
-                            ) : (
-                              <Badge tone="good">
-                                <CheckCircle2 className="h-3.5 w-3.5" aria-hidden /> Matches
-                              </Badge>
-                            )}
-                          </td>
-                        </tr>
-                      );
-                    })}
-                  </tbody>
-                </table>
-              </div>
-              <ul className="list-disc space-y-2 border-t border-ink/10 py-6 pl-11 pr-6 text-sm leading-relaxed text-ink/80">
-                {conflictsData.extra_notes.map((n) => (
-                  <li key={n}>{n}</li>
-                ))}
-              </ul>
+            <section className="glass p-4 sm:p-6">
+              <h2 className="mb-3 flex items-center gap-2 font-display text-xl font-semibold">
+                <XCircle className="h-5 w-5 text-rose-700" aria-hidden /> {allConflicts.length} conflicts
+              </h2>
+              <FactTable facts={allConflicts} />
+              <p className="mt-4 px-2 text-sm leading-relaxed text-ink/80">
+                The sources cover different years, so a difference can be an update rather than a mistake.
+              </p>
             </section>
+
+            <details className="glass p-4 sm:p-6">
+              <summary className="cursor-pointer font-display text-xl font-semibold">
+                {allAgreements.length} facts where the sources agree
+              </summary>
+              <div className="mt-4">
+                <FactTable facts={allAgreements} />
+              </div>
+            </details>
 
             <section className="grid grid-cols-1 items-start gap-6 lg:grid-cols-3">
               <div className="glass p-5">

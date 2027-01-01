@@ -343,7 +343,13 @@ EXPAND = {
 
 def expand_query(q: str, use_expansion: bool = True) -> list[str]:
     out = []
-    for t in tokenize(q):
+    tokens = tokenize(q)
+    # "Merit list" asks about the published list, not the merit formula.
+    asks_merit_list = any(a == "merit" and b in ("list", "lists") for a, b in zip(tokens, tokens[1:]))
+    for t in tokens:
+        if t == "merit" and asks_merit_list:
+            out.append(t)
+            continue
         if use_expansion and t in EXPAND:
             out.extend(EXPAND[t])
             continue

@@ -19,10 +19,10 @@ type AnswerState =
 
 interface Props {
   result: LiveQueryResult;
-  threshold: number;
-  recencyWeight: number;
   /** False for the sample shown on first load, so opening the page never spends API credit. */
   autoAnswer: boolean;
+  defaultThreshold: number;
+  onUseDefaultThreshold: () => void;
 }
 
 function showEvidence(rank: number) {
@@ -54,7 +54,7 @@ function AnswerText({ text }: { text: string }) {
   );
 }
 
-export default function AnswerCard({ result, threshold, recencyWeight, autoAnswer }: Props) {
+export default function AnswerCard({ result, autoAnswer, defaultThreshold, onUseDefaultThreshold }: Props) {
   const [service, setService] = useState<Service>({ state: 'checking' });
   const [answer, setAnswer] = useState<AnswerState>({ kind: 'idle' });
   const controller = useRef<AbortController | null>(null);
@@ -84,7 +84,12 @@ export default function AnswerCard({ result, threshold, recencyWeight, autoAnswe
       const res = await fetch('./api/answer', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question: result.question, threshold, recencyWeight }),
+        // Same settings as the evidence on screen, even if a slider has moved since.
+        body: JSON.stringify({
+          question: result.question,
+          threshold: result.proto.threshold,
+          recencyWeight: result.proto.recency_weight,
+        }),
         signal: current.signal,
       });
       const body = (await res.json()) as AnswerPayload & { error?: string };
@@ -97,9 +102,15 @@ export default function AnswerCard({ result, threshold, recencyWeight, autoAnswe
         setAnswer({ kind: 'error', message: 'Could not reach the app server. Check that it is running.' });
       }
     }
-  }, [result, threshold, recencyWeight]);
+  }, [result]);
 
   const refused = result.proto.abstained;
+  // The documents do match; only a raised slider is blocking the answer.
+  const blockedBySetting =
+    refused &&
+    result.proto.answer_type_ok &&
+    (result.proto.threshold ?? 0) > defaultThreshold &&
+    result.proto.top1_coverage >= defaultThreshold;
   const ready = service.state === 'ready';
 
   // A new retrieval result replaces the old answer. Slider moves alone do not trigger a call.
@@ -123,7 +134,18 @@ export default function AnswerCard({ result, threshold, recencyWeight, autoAnswe
       </div>
       <p className="mb-4 text-sm text-ink/80">{result.question}</p>
 
-      {refused || (answer.kind === 'done' && answer.data.refused) ? (
+      {blockedBySetting ? (
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="text-base leading-relaxed">
+            Your “Refuse below coverage” setting of {result.proto.threshold?.toFixed(2)} is blocking this answer. The
+            best match scored {result.proto.top1_coverage.toFixed(2)}, and the default only needs{' '}
+            {defaultThreshold.toFixed(2)}.
+          </p>
+          <button type="button" onClick={onUseDefaultThreshold} className="btn-glow shrink-0 px-5 py-2.5 text-sm">
+            Use default setting
+          </button>
+        </div>
+      ) : refused || (answer.kind === 'done' && answer.data.refused) ? (
         <div className="flex items-start gap-3">
           <ShieldAlert className="mt-1 h-5 w-5 shrink-0 text-rose-700" aria-hidden />
           <p className="text-base leading-relaxed sm:text-lg">

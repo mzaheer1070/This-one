@@ -4,7 +4,7 @@ import path from 'node:path';
 import {
   CAT_LABEL,
   CAT_ORDER,
-  DOCUMENT_CONFLICTS,
+  CONFLICTS_META,
   getEngineState,
   runEvaluation,
   runLiveQuery,
@@ -84,16 +84,7 @@ app.post('/api/answer', async (req, res) => {
 });
 
 app.get('/api/conflicts', (_req, res) => {
-  res.json({
-    date_audited: '30 Dec 2026',
-    note:
-      'These conflicts were discovered manually in live NUTECH sources. Runtime conflict flagging is the next milestone; the current prototype uses a recency prior favoring the Fall 2027 admissions page.',
-    conflicts: DOCUMENT_CONFLICTS,
-    extra_notes: [
-      'Attested photocopies: Fall 2027 admissions page says three (Admission, Registrar, Exam Office); Prospectus 2026 (PDF p.63) says four of each document.',
-      'Eligibility: web admissions page lists Engineering SSC 50% + HSSC 60%; Prospectus 2026 (PDF p.62) shows 60% + 60% for engineering and (PDF p.64) says less than 60% in SSC is ineligible for any UG programme (50% for technology).',
-    ],
-  });
+  res.json({ detected: state.comparedFacts, manual_audit: CONFLICTS_META });
 });
 
 app.get('/api/docs', (_req, res) => {

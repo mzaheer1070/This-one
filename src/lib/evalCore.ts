@@ -1,3 +1,5 @@
+import { compareDocuments, factsForQuestion, type ComparedFact } from './conflicts.js';
+
 export interface Chunk {
   chunk_id: number;
   doc: string;
@@ -113,7 +115,8 @@ export interface LiveQueryResult {
   question: string;
   naive: LiveQuerySystemResult;
   proto: LiveQuerySystemResult;
-  potential_conflicts: ConflictRecord[];
+  /** Facts this question asks about that two or more documents state, conflicts first. Empty when refused. */
+  compared_facts: ComparedFact[];
 }
 
 export interface ConflictRecord {
@@ -321,7 +324,7 @@ export const CORPUS_DOC_NAMES = [
 
 export const CONFLICTS_META = {
   date_audited: "30 Dec 2026",
-  note: "These conflicts were discovered manually in live NUTECH sources. Runtime conflict flagging is the next milestone; the current prototype uses a recency prior favoring the Fall 2027 admissions page.",
+  note: "Found by hand on the audit date. The app now detects conflicts by itself (src/lib/conflicts.ts); this list is kept as the reference for npm run check:conflicts.",
   conflicts: DOCUMENT_CONFLICTS,
   extra_notes: [
     "Attested photocopies: Fall 2027 admissions page says three (Admission, Registrar, Exam Office); Prospectus 2026 (PDF p.63) says four of each document.",
@@ -636,7 +639,14 @@ const EXPAND: Record<string, string[]> = {
 
 export function expandQuery(q: string, useExpansion = true): string[] {
   const out: string[] = [];
-  for (const t of tokenize(q)) {
+  const tokens = tokenize(q);
+  // "Merit list" asks about the published list, not the merit formula.
+  const asksMeritList = tokens.some((t, i) => t === 'merit' && /^lists?$/.test(tokens[i + 1] ?? ''));
+  for (const t of tokens) {
+    if (t === 'merit' && asksMeritList) {
+      out.push(t);
+      continue;
+    }
     if (useExpansion && Object.prototype.hasOwnProperty.call(EXPAND, t)) {
       out.push(...EXPAND[t]);
       continue;
@@ -720,6 +730,7 @@ export interface EngineState {
   cleanChunks: Chunk[];
   cleanBm25: BM25;
   integrityOk: boolean;
+  comparedFacts: ComparedFact[];
 }
 
 export function createEngineState(docs: Record<string, string>, questions: EvalQuestion[]): EngineState {
@@ -739,6 +750,7 @@ export function createEngineState(docs: Record<string, string>, questions: EvalQ
     cleanChunks: cChunks,
     cleanBm25: cBm25,
     integrityOk,
+    comparedFacts: compareDocuments(docs),
   };
 }
 
@@ -931,12 +943,6 @@ export function runLiveQueryWithState(state: EngineState, question: string, topk
     abstentionReason = 'Top-1 chunk lacks an expected amount/date token for this query type.';
   }
 
-  // Flag known documented source conflicts relevant to query tokens (advisory context from corpus audit)
-  const qSet = new Set(tokenize(trimmed));
-  const potentialConflicts = DOCUMENT_CONFLICTS.filter(
-    (c) => c.admissions_fall_2027 !== c.prospectus_2026 && c.keywords.some((kw) => qSet.has(kw)),
-  );
-
   return {
     question: trimmed,
     naive: {
@@ -959,6 +965,6 @@ export function runLiveQueryWithState(state: EngineState, question: string, topk
       threshold,
       recency_weight: recencyWeight,
     },
-    potential_conflicts: potentialConflicts,
+    compared_facts: abstained ? [] : factsForQuestion(trimmed, state.comparedFacts),
   };
 }
